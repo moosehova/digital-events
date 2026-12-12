@@ -122,15 +122,15 @@ export function EventDetails({ eventId }: { eventId: string }) {
         </div>
 
         <section className="mb-7 overflow-hidden rounded-3xl border border-[#eadfea] bg-white shadow-[0_8px_30px_rgba(45,20,49,0.045)]">
-          <div className="bg-gradient-to-r from-[#512653] to-[#68436a] px-6 py-7 text-white sm:px-8 sm:py-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="bg-gradient-to-r from-[#512653] to-[#68436a] px-6 py-5 text-white sm:px-8 sm:py-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="mb-3 flex items-center gap-2">
+                <div className="mb-2 flex items-center gap-2">
                   <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em]">Event overview</span>
                   <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize ${event.status === "published" ? "bg-emerald-100 text-emerald-800" : event.status === "archived" ? "bg-white/15 text-white" : "bg-amber-100 text-amber-800"}`}>{event.status}</span>
                 </div>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{event.partnerOne} <span className="font-normal text-white/65">&</span> {event.partnerTwo}</h1>
-                <p className="mt-2 text-sm text-white/75">{displayDate(event.eventDate)}{displayTime(event.eventDate) ? ` · ${displayTime(event.eventDate)}` : ""}</p>
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{event.partnerOne} <span className="font-normal text-white/65">&</span> {event.partnerTwo}</h1>
+                <p className="mt-1.5 text-sm text-white/75">{displayDate(event.eventDate)}{displayTime(event.eventDate) ? ` · ${displayTime(event.eventDate)}` : ""}</p>
               </div>
               <Link href={`/admin/events/${eventId}/invitation`} className="inline-flex shrink-0 items-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#512653] shadow-sm transition hover:bg-[#f8f1f8]">Edit invitation <span className="ml-2" aria-hidden="true">→</span></Link>
             </div>
@@ -196,11 +196,11 @@ export function EventDetails({ eventId }: { eventId: string }) {
             <label className={label}>Couple's story<textarea rows={5} className={field} value={form.story ?? ""} onChange={(e) => update("story", e.target.value)} placeholder="Share a little about their journey together…" /></label>
           </section>
 
-          <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-[#eadfea] bg-white/95 p-3 shadow-[0_8px_30px_rgba(45,20,49,0.10)] backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="sticky bottom-2 z-10 flex flex-col gap-2 rounded-xl border border-[#eadfea] bg-white/95 px-3 py-2 shadow-[0_8px_24px_rgba(45,20,49,0.10)] backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2">
             <p className="px-1 text-xs text-[#988898]">Save here, or save and continue to the next step.</p>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <button type="submit" name="intent" value="save" disabled={saving} className="rounded-xl border border-[#e8dfe8] bg-white px-5 py-3 text-sm font-semibold text-[#765179] transition hover:bg-[#fbf8fb] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>
-              <button type="submit" name="intent" value="continue" disabled={saving} className="rounded-xl bg-[#512653] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f1c42] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save & continue →"}</button>
+              <button type="submit" name="intent" value="save" disabled={saving} className="rounded-lg border border-[#e8dfe8] bg-white px-4 py-2.5 text-sm font-semibold text-[#765179] transition hover:bg-[#fbf8fb] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>
+              <button type="submit" name="intent" value="continue" disabled={saving} className="rounded-lg bg-[#512653] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f1c42] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save & continue →"}</button>
             </div>
           </div>
         </form>
