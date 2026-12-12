@@ -1,4 +1,4 @@
-name: Deploy to Cloudflare
+name: Deploy Digital Events to Cloudflare Workers
 
 on:
   push:
@@ -14,8 +14,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      # npm install refreshes the lockfile after the Cloudflare runtime/auth
+      # dependencies are added. Commit the refreshed package-lock.json locally
+      # once the first successful deployment has confirmed the dependency graph.
+      - run: npm install
+      - run: npx opennextjs-cloudflare build
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: deploy

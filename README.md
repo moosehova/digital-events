@@ -2,51 +2,49 @@
 
 Digital wedding invitations for Zambia: animated envelope and gatefold opening, RSVP, venue maps, countdown and music. A Purple Worth Studios product.
 
-**Live:** https://moosehova.github.io/digital-events/
-
 ## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev
 ```
 
-## Edit content
+## Project structure
 
-- Contact details, prices, FAQs: `lib/site-config.ts`
-- The six invitation designs and sample couples: `components/invite/themes.ts`
-- Couple photos: `public/` (transparent cut-outs work best). Give a design its own photo with `photo: "/designs/royal.webp"`.
+- `app/`: Next.js App Router application and Better Auth endpoints.
+- `components/`: landing page and invitation UI.
+- `api/`: legacy standalone API prototype. It is no longer deployed; application routes are being consolidated into the Next.js Worker.
+- `db/migrations/`: PostgreSQL migrations for Better Auth.
+- `lib/site-config.ts`: contact details, prices and FAQs.
 
-## Deploy
+## Cloudflare deployment
 
-Every push to `main` builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`).
+The app is being moved from static export to a full Next.js runtime on Cloudflare Workers using the OpenNext Cloudflare adapter. This enables server-side routes such as Better Auth.
 
-### Moving to digitalevents.pwhost.cc
+Deployment uses the GitHub Actions secret `CLOUDFLARE_API_TOKEN`. Database credentials and authentication secrets belong in the Cloudflare Worker settings, not GitHub:
 
-1. In your DNS for `pwhost.cc`, add a **CNAME** record: name `digitalevents`, value `moosehova.github.io`.
-2. Add a file `public/CNAME` containing just `digitalevents.pwhost.cc` and push. The workflow then builds for the root path.
-3. In the repo: Settings → Pages → Custom domain → `digitalevents.pwhost.cc`, then tick **Enforce HTTPS** once it's available.
+- `DATABASE_URL`: Neon PostgreSQL connection string for the `pwhost_weddings` database.
+- `BETTER_AUTH_SECRET`: a randomly generated secret of at least 32 characters.
+- `BETTER_AUTH_URL`: `https://digitalevents.pwhost.cc`
+- `BETTER_AUTH_TRUSTED_ORIGINS`: comma-separated trusted origins, including the production domain and any active preview domain.
 
-## Neon database and API
+Use Cloudflare Worker Settings → Variables and Secrets to add the values. Mark the database URL and Better Auth secret as encrypted secrets.
 
-The project uses a dedicated Neon PostgreSQL project named **PWHOST Weddings**. Its initial schema is in `api/migrations/0001_initial.sql`. The schema covers couples, invitations, guests, RSVPs, media, admin users and audit logs.
+## Neon and Better Auth
 
-The public API is a separate Cloudflare Worker in `api/` so database credentials never enter the static website bundle.
+The app keeps Neon PostgreSQL as its database. Better Auth stores users, sessions, accounts and verification records in the same Neon database, using Drizzle ORM and Neon's stateless HTTP driver. This driver is intentional: Better Auth's Cloudflare guidance advises against keeping a TCP connection pool alive across Worker requests.
 
-### Required GitHub Actions secrets
+Before enabling authentication, apply `db/migrations/0002_better_auth.sql` to the existing `pwhost_weddings` database. The migration creates only the four Better Auth tables and does not alter the existing invitation tables.
 
-Before the API can deploy, add these repository secrets under **Settings → Secrets and variables → Actions**:
+Authentication endpoints:
 
-- `WEDDINGS_DATABASE_URL`: the pooled Neon connection string for the `pwhost_weddings` database (use the connection string with `sslmode=require`; keep the password private).
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID that owns the Workers deployment.
+- `/api/auth/sign-up/email`
+- `/api/auth/sign-in/email`
+- `/api/auth/sign-out`
+- `/api/auth/get-session`
 
-The existing `CLOUDFLARE_API_TOKEN` secret is also used by the API deployment workflow. Do not commit connection strings or paste them into frontend environment variables.
+The server-side authentication foundation is in place; the customer-facing sign-in, registration and dashboard screens still need to be connected and tested before launch.
 
-### API endpoints
+## Existing invitation schema
 
-- `GET /health`: checks Worker and Neon connectivity.
-- `GET /v1/invitations/:slug`: returns a published invitation.
-- `POST /v1/invitations/:slug/rsvps`: records a guest RSVP.
-
-The API Worker deploys on pushes to `main` that touch `api/**`. The static website continues to deploy through the existing site workflow. The RSVP form and invitation editor still need to be wired to these endpoints before accepting real guest responses.
-
+The initial invitation schema is retained in `api/migrations/0001_initial.sql` and is already applied to Neon. It covers couples, invitations, guests, RSVPs, media, admin users and audit logs.
