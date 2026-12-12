@@ -34,7 +34,7 @@ export function AdminSidebar() {
         <p className={`px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#aa9daa] ${collapsed && !mobile ? "md:hidden" : ""}`}>Workspace</p>
         {primary.map((item) => {
           const Icon = item.icon;
-          return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} title={collapsed && !mobile ? item.label : undefined}
+          return <Link key={item.href} href={item.href} prefetch={true} onClick={() => setMobileOpen(false)} title={collapsed && !mobile ? item.label : undefined}
             className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${item.active ? "bg-[#512653] text-white shadow-sm" : "text-[#725e74] hover:bg-[#f7f0f7]"} `}>
             <Icon size={18} strokeWidth={1.8} /><span className={collapsed && !mobile ? "md:hidden" : ""}>{item.label}</span>
           </Link>;
@@ -44,7 +44,7 @@ export function AdminSidebar() {
         <p className={`px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#aa9daa] ${collapsed && !mobile ? "md:hidden" : ""}`}>Current event</p>
         {workspace.map((item) => {
           const Icon = item.icon;
-          return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} title={collapsed && !mobile ? item.label : undefined}
+          return <Link key={item.href} href={item.href} prefetch={true} onClick={() => setMobileOpen(false)} title={collapsed && !mobile ? item.label : undefined}
             className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${item.active ? "bg-[#f1e8f2] text-[#512653]" : "text-[#806f80] hover:bg-[#faf6fa]"}`}>
             <Icon size={18} strokeWidth={1.8} /><span className={collapsed && !mobile ? "md:hidden" : ""}>{item.label}</span>
           </Link>;
