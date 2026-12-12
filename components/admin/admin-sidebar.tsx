@@ -73,6 +73,5 @@ export function AdminSidebar() {
         <div className="mt-1 flex items-center gap-3 px-3 py-2"><LogOut size={17} className="text-[#806f80]"/><div className={collapsed ? "md:hidden" : ""}><AdminSignOut/></div></div>
       </div>
     </aside>
-    {mobileOpen && <div className="fixed inset-y-0 left-0 z-[60] w-[272px] overflow-y-auto bg-white px-4 py-5 shadow-xl md:hidden"><div className="mb-9 flex items-center justify-between px-2"><Link href="/admin" onClick={() => setMobileOpen(false)} className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#512653] text-white"><Heart size={20}/></span><span><span className="block text-sm font-extrabold tracking-wide text-[#39203c]">DIGITAL EVENTS</span><span className="block text-[11px] text-[#a08fa1]">Admin workspace</span></span></Link><button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="rounded-lg p-2"><X size={19}/></button></div><nav>{nav(true)}</nav><div className="mt-8 border-t border-[#f0eaf0] pt-4"><AdminSignOut/></div></div>}
   </>;
 }
