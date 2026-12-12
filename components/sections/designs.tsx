@@ -22,14 +22,14 @@ export function Designs() {
         <div className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {themes.map((t, i) => (
             <article key={t.id} className="group min-w-0">
-              <button type="button" onClick={() => setOpen(i)} aria-label={"Preview the " + t.name + " invitation"} className="block w-full rounded-[2rem] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5b2160]">
+              <div role="button" tabIndex={0} onClick={() => setOpen(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(i); } }} aria-label={"Preview the " + t.name + " invitation"} className="block w-full cursor-pointer rounded-[2rem] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5b2160]">
                 <div className="relative mx-auto w-full max-w-[300px] transition duration-500 ease-out group-hover:-translate-y-2">
                   <div aria-hidden className="absolute inset-x-8 -bottom-6 h-12 rounded-full bg-[#5b2160]/20 blur-2xl transition group-hover:bg-[#5b2160]/35" />
                   <PhoneFrame>
                     <ScaledScreen t={t} c={couples[i]} hoverScroll />
                   </PhoneFrame>
                 </div>
-              </button>
+              </div>
               <div className="mx-auto mt-7 max-w-[300px]">
                 <div className="flex items-center justify-between gap-3">
                   <span className={serif + " text-2xl font-semibold leading-tight text-[#2d1431]"}>{t.name}</span>
