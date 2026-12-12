@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Guest = { id: string; fullName: string; email: string | null; phone: string | null; inviteCode: string; maxGuests: number; response?: string | null; guestCount?: number | null; respondedAt?: string | null };
 type Reply = { id: string; guestName: string; response: "accepted" | "declined" | "maybe"; guestCount: number; message: string | null; submittedAt: string; guestId: string | null };
-type GuestData = { event: { slug: string }; guests: Guest[]; counts: { total: number; responded: number; pending: number } };
+type GuestData = { event: { slug: string }; guests: Guest[]; counts: { total: number; responded: number; pending: number; accepted: number; declined: number; attending: number } };
 type RsvpData = { event: { slug: string; title: string | null; partnerOne: string; partnerTwo: string; status: string }; counts: { total: number; accepted: number; declined: number; maybe: number; attending: number }; responses: Reply[] };
 
 const fmt = (value: string) => new Intl.DateTimeFormat("en-ZM", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lusaka" }).format(new Date(value));
@@ -65,11 +65,11 @@ export function GuestRsvpManager({ eventId }: { eventId: string }) {
     finally { setSaving(false); }
   }
   async function removeGuest(guest: Guest) {
-    if (!window.confirm(`Remove ${guest.fullName} from this invitation list? Their invitation link will stop working.`)) return;
+    if (!window.confirm(`Archive ${guest.fullName} from this invitation list? Their personal invitation link will stop working. Their RSVP history will be retained.`)) return;
     const response = await fetch(`/api/admin/events/${eventId}/guests/${guest.id}`, { method: "DELETE" });
     const result = await response.json();
     if (!response.ok) { setError(result.error || "Could not remove guest."); return; }
-    setNotice("Guest removed."); await load();
+    setNotice("Guest archived. Their RSVP history has been retained."); await load();
   }
   async function copyLink(guest: Guest) {
     if (!guestData) return;
@@ -93,7 +93,13 @@ export function GuestRsvpManager({ eventId }: { eventId: string }) {
       {loading && <p className="py-16 text-center text-sm text-[#887a88]">Loading guest list…</p>}
       {!loading && error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}<button onClick={() => void load()} className="ml-3 font-semibold underline">Try again</button></div>}
       {!loading && rsvps && guestData && <>
-        <div className="mb-6 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-[#eee7ee] bg-white p-5"><p className="text-sm text-[#887a88]">Invited guests</p><p className="mt-2 text-3xl font-semibold">{guestData.counts.total}</p></div><div className="rounded-2xl border border-[#eee7ee] bg-white p-5"><p className="text-sm text-[#887a88]">Responded</p><p className="mt-2 text-3xl font-semibold">{guestData.counts.responded}</p></div><div className="rounded-2xl border border-[#eee7ee] bg-white p-5"><p className="text-sm text-[#887a88]">Pending replies</p><p className="mt-2 text-3xl font-semibold">{guestData.counts.pending}</p></div></div>
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-4"><p className="text-xs text-[#887a88]">Invited guests</p><p className="mt-2 text-2xl font-semibold tabular-nums">{guestData.counts.total}</p><p className="mt-1 text-[11px] text-[#988898]">Personal invitations</p></div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-4"><p className="text-xs text-[#887a88]">Responded</p><p className="mt-2 text-2xl font-semibold tabular-nums">{guestData.counts.responded}</p><p className="mt-1 text-[11px] text-[#988898]">Guests who replied</p></div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-4"><p className="text-xs text-[#887a88]">Pending</p><p className="mt-2 text-2xl font-semibold tabular-nums">{guestData.counts.pending}</p><p className="mt-1 text-[11px] text-[#988898]">Awaiting a reply</p></div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-4"><p className="text-xs text-[#887a88]">Accepted</p><p className="mt-2 text-2xl font-semibold tabular-nums">{guestData.counts.accepted}</p><p className="mt-1 text-[11px] text-[#988898]">Invitations accepted</p></div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-4"><p className="text-xs text-[#887a88]">Attending seats</p><p className="mt-2 text-2xl font-semibold tabular-nums">{guestData.counts.attending}</p><p className="mt-1 text-[11px] text-[#988898]">Confirmed attendance</p></div>
+        </div>
         <section className="mb-7 rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm">
           <div className="mb-4"><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">{editing ? "EDIT INVITEE" : "ADD TO GUEST LIST"}</p><h2 className="mt-1 text-xl font-semibold">{editing ? "Update guest details" : "Create a personal invitation"}</h2><p className="mt-1 text-sm text-[#887a88]">Each guest receives a unique private link. Their RSVP is tied to that invitation.</p></div>
           <form onSubmit={saveGuest} className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
