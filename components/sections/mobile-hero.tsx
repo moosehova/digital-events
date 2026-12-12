@@ -40,12 +40,15 @@ export function MobileHero() {
       </div>
 
       <div className="relative mx-auto mt-10 max-w-[340px]">
-        <OrbitRingMobile heroImage={asset("/couple.webp")} heroImageAlt="A groom kissing his smiling bride on the cheek" />
-      </div>
-      <div className="relative z-10 mx-auto -mt-28 flex justify-end pr-2" style={{ maxWidth: 340 }}>
-        <PhoneFrame className="w-[42%] rotate-[7deg]">
-          <ScaledScreen t={themes[0]} c={couples[0]} />
-        </PhoneFrame>
+        <OrbitRingMobile
+          heroImage={asset("/couple.webp")}
+          heroImageAlt="A groom kissing his smiling bride on the cheek"
+          phone={
+            <PhoneFrame>
+              <ScaledScreen t={themes[0]} c={couples[0]} />
+            </PhoneFrame>
+          }
+        />
       </div>
     </section>
   );

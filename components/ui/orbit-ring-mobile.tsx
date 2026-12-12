@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 // Mobile-sized version of the orbiting ring of cards from orbit-cards-hero.tsx.
 // Same 3D-cylinder technique (panels cut into thin strips placed around a ring,
@@ -9,11 +9,13 @@ import { useLayoutEffect, useRef } from "react";
 // text and tap targets below readable size on a phone).
 
 const CSS = `
-.mor{position:relative;width:100%;aspect-ratio:1/1;perspective:700px;perspective-origin:50% 62%}
+.mor{position:relative;width:100%;aspect-ratio:1/1;perspective:700px;perspective-origin:50% 72%}
 .mor .world{position:absolute;inset:0;transform-style:preserve-3d}
-.mor .halo{position:absolute;left:50%;top:48%;width:62%;aspect-ratio:1/1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,248,.95) 0%,rgba(245,217,224,.7) 42%,rgba(245,217,224,0) 70%)}
-.mor .couple{position:absolute;left:50%;top:46%;width:52%;translate:-50% -50%;max-width:none;filter:drop-shadow(0 18px 24px rgba(91,33,96,.22))}
-.mor .ringwrap{position:absolute;left:50%;top:58%;width:0;height:0;transform-style:preserve-3d}
+.mor .halo{position:absolute;left:50%;bottom:0;width:76%;aspect-ratio:1/1;translate:-50% 18%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,248,.95) 0%,rgba(245,217,224,.7) 42%,rgba(245,217,224,0) 70%)}
+.mor .couple{position:absolute;left:50%;bottom:0;width:62%;translate:-50% 0;max-width:none;filter:drop-shadow(0 18px 24px rgba(91,33,96,.22))}
+.mor .ringwrap{position:absolute;left:50%;bottom:34%;width:0;height:0;transform-style:preserve-3d}
+/* Flat 2D overlay, outside the ring's 3D/perspective context so it isn't magnified or displaced by it. */
+.mor .phone-slot{position:absolute;z-index:5;left:50%;bottom:24%;width:38%;translate:-50% 0;transform:rotate(5deg);filter:drop-shadow(0 16px 22px rgba(45,20,49,.4))}
 .mor .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(14deg) rotateZ(-2deg)}
 .mor .spin,.mor .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .mor .path{position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(91,33,96,.15);clip-path:inset(0 0 50% 0)}
@@ -29,11 +31,13 @@ const CSS = `
 .mor .pn b{position:absolute;left:46px;font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;font-weight:600;letter-spacing:-.01em;color:#2d1431;line-height:16px}
 .mor .pn small{position:absolute;left:46px;font-size:9.5px;color:#8e7a80;white-space:nowrap}
 .mor .ic-g{background:linear-gradient(150deg,#f6b6c6,#d9748f)}.mor .ic-p{background:linear-gradient(150deg,#b377b8,#6d2a73)}.mor .ic-o{background:linear-gradient(150deg,#ecd29f,#c39552)}
-@keyframes mor-head{from{opacity:0;transform:translate(-50%,calc(-50% + 30px)) scale(.94);filter:blur(10px)}to{opacity:1;transform:translate(-50%,-50%);filter:none}}
-@keyframes mor-ringin{from{transform:translate(-50%,-50%) translateY(26px) scale(.78)}to{transform:translate(-50%,-50%)}}
+@keyframes mor-head{from{opacity:0;transform:translate(-50%,30px) scale(.94);filter:blur(10px)}to{opacity:1;transform:translate(-50%,0);filter:none}}
+@keyframes mor-ringin{from{transform:translate(-50%,0) translateY(26px) scale(.78)}to{transform:translate(-50%,0)}}
+@keyframes mor-phonein{from{opacity:0;transform:rotate(9deg) translateY(26px) scale(.86);filter:blur(8px)}to{opacity:1;transform:rotate(5deg);filter:none}}
 @keyframes mor-facein{from{opacity:0}to{opacity:1}}
 .mor .couple,.mor .halo{animation:mor-head 1.2s cubic-bezier(.2,.8,.2,1) .2s both}
 .mor .ringwrap{animation:mor-ringin 1.4s cubic-bezier(.2,.8,.2,1) .45s both}
+.mor .phone-slot{animation:mor-phonein 1.2s cubic-bezier(.2,.8,.2,1) .55s both}
 .mor .st,.mor .path{animation:mor-facein 1s ease .6s both}
 `;
 
@@ -67,10 +71,13 @@ export function OrbitRingMobile({
   heroImage,
   heroImageAlt,
   ringSeconds = 34,
+  phone,
 }: {
   heroImage: string;
   heroImageAlt: string;
   ringSeconds?: number;
+  /** Rendered centered over the couple, in front of the ring. */
+  phone?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
@@ -131,6 +138,7 @@ export function OrbitRingMobile({
           </div>
         </div>
       </div>
+      {phone && <div className="phone-slot">{phone}</div>}
     </div>
   );
 }
