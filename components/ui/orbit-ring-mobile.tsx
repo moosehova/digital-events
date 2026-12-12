@@ -11,11 +11,11 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 const CSS = `
 .mor{position:relative;width:100%;aspect-ratio:1/1;perspective:700px;perspective-origin:50% 72%}
 .mor .world{position:absolute;inset:0;transform-style:preserve-3d}
-.mor .halo{position:absolute;left:50%;bottom:0;width:80%;aspect-ratio:1/1;translate:-50% 14%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,248,.95) 0%,rgba(245,217,224,.7) 42%,rgba(245,217,224,0) 70%)}
-.mor .couple{position:absolute;left:50%;bottom:0;width:72%;translate:-50% 0;max-width:none;filter:drop-shadow(0 18px 24px rgba(91,33,96,.22))}
+.mor .halo{position:absolute;left:50%;bottom:0;width:88%;aspect-ratio:1/1;translate:-50% 14%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,248,.95) 0%,rgba(245,217,224,.7) 42%,rgba(245,217,224,0) 70%)}
+.mor .couple{position:absolute;left:50%;bottom:0;width:80%;translate:-50% 0;max-width:none;filter:drop-shadow(0 18px 24px rgba(91,33,96,.22))}
 .mor .ringwrap{position:absolute;left:50%;bottom:40%;width:0;height:0;transform-style:preserve-3d}
 /* Small, to one side — flat 2D overlay outside the ring's 3D/perspective context so it isn't magnified or displaced by it. */
-.mor .phone-slot{position:absolute;z-index:5;left:80%;bottom:60%;width:24%;translate:-50% 0;transform:rotate(8deg);filter:drop-shadow(0 14px 18px rgba(45,20,49,.4))}
+.mor .phone-slot{position:absolute;z-index:5;left:84%;bottom:15%;width:24%;translate:-50% 0;transform:rotate(8deg);filter:drop-shadow(0 14px 18px rgba(45,20,49,.4))}
 .mor .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(14deg) rotateZ(-2deg)}
 .mor .spin,.mor .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .mor .path{position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(91,33,96,.15);clip-path:inset(0 0 50% 0)}
