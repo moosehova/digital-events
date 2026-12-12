@@ -19,20 +19,21 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
       event_date AS "eventDate", theme_id AS theme, ceremony_name AS "ceremonyName",
       ceremony_address AS "ceremonyAddress", reception_name AS "receptionName",
       reception_address AS "receptionAddress", map_url AS "mapUrl", story, programme,
-      gift_details AS "giftDetails", music_url AS "musicUrl", allow_price_selection AS "allowPriceSelection", status
+      gift_details AS "giftDetails", music_url AS "musicUrl", allow_price_selection AS "allowPriceSelection",
+      package_tier AS "packageTier", status
     FROM invitations WHERE slug = ${slug} AND status = 'published' LIMIT 1
   `;
   const event = rows[0];
   if (!event) notFound();
-  let invitedGuest: { fullName: string; maxGuests: number } | null = null;
+  let invitedGuest: { fullName: string; maxGuests: number; checkinToken: string } | null = null;
   if (code && /^[a-f0-9]{36}$/.test(code)) {
     const guests = await sql`
-      SELECT g.full_name AS "fullName", g.max_guests AS "maxGuests"
+      SELECT g.full_name AS "fullName", g.max_guests AS "maxGuests", g.checkin_token AS "checkinToken"
       FROM invitation_guests g
       INNER JOIN invitations i ON i.id = g.invitation_id
-      WHERE i.slug = ${slug} AND g.invite_code = ${code} LIMIT 1
+      WHERE i.slug = ${slug} AND g.invite_code = ${code} AND g.archived_at IS NULL LIMIT 1
     `;
-    if (guests.length) invitedGuest = guests[0] as { fullName: string; maxGuests: number };
+    if (guests.length) invitedGuest = guests[0] as { fullName: string; maxGuests: number; checkinToken: string };
   }
   const pricingOptions = event.allowPriceSelection ? await sql`SELECT id::text AS id, name, amount_zmw::text AS "amountZmw" FROM event_pricing_options WHERE invitation_id = (SELECT id FROM invitations WHERE slug = ${slug}) AND is_active = true ORDER BY created_at ASC` : [];
   const theme = themes.find((item) => item.id === event.theme) ?? themes[0];
@@ -54,7 +55,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
     <main className="min-h-screen bg-[#f5f1f4] py-6 sm:py-10">
       <div className="mx-auto w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[30px] bg-white shadow-2xl">
         <div className="max-h-[calc(100vh-32px)] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <InviteScreen t={theme} c={couple} content={content} interactive invitationSlug={String(event.slug)} invitationCode={invitedGuest ? code : undefined} invitedGuestName={invitedGuest?.fullName} maxGuests={invitedGuest?.maxGuests} allowPriceSelection={Boolean(event.allowPriceSelection)} pricingOptions={pricingOptions as { id: string; name: string; amountZmw: string }[]} />
+          <InviteScreen t={theme} c={couple} content={content} interactive invitationSlug={String(event.slug)} invitationCode={invitedGuest ? code : undefined} invitedGuestName={invitedGuest?.fullName} maxGuests={invitedGuest?.maxGuests} allowPriceSelection={Boolean(event.allowPriceSelection)} pricingOptions={pricingOptions as { id: string; name: string; amountZmw: string }[]} checkinToken={event.packageTier === "premium" ? invitedGuest?.checkinToken : undefined} />
         </div>
       </div>
     </main>

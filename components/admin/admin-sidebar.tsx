@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   LayoutDashboard, CalendarDays, Users, LogOut,
-  ChevronLeft, Menu, X, Heart, Palette, Eye, ClipboardList,
+  ChevronLeft, Menu, X, Heart, Palette, Eye, ClipboardList, QrCode,
 } from "lucide-react";
 import { AdminSignOut } from "@/app/admin/sign-out";
 
@@ -26,6 +26,7 @@ export function AdminSidebar() {
     { label: "Invitation Studio", href: `/admin/events/${eventId}/invitation`, icon: Palette, active: pathname.includes("/invitation") },
     { label: "Preview", href: `/admin/events/${eventId}/preview`, icon: Eye, active: pathname.includes("/preview") },
     { label: "Guest responses", href: `/admin/events/${eventId}/guests`, icon: Users, active: pathname.includes("/guests") },
+    { label: "Check-in", href: `/admin/events/${eventId}/checkin`, icon: QrCode, active: pathname.includes("/checkin") },
   ] : [];
 
   const nav = (mobile = false) => (

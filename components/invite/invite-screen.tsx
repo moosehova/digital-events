@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { asset } from "@/lib/asset";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -67,7 +67,7 @@ const Kicker = ({ children }: { children: ReactNode }) => (
   <p className="text-center text-[9.5px] font-semibold uppercase tracking-[0.32em] text-[var(--mu)]">{children}</p>
 );
 
-function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestName, maxGuests = 1, allowPriceSelection = false, pricingOptions = [] }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number; allowPriceSelection?: boolean; pricingOptions?: { id: string; name: string; amountZmw: string }[] }) {
+function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestName, maxGuests = 1, allowPriceSelection = false, pricingOptions = [], checkinToken }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number; allowPriceSelection?: boolean; pricingOptions?: { id: string; name: string; amountZmw: string }[]; checkinToken?: string }) {
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
   const [name, setName] = useState(invitedGuestName ?? "");
   const [guests, setGuests] = useState(1);
@@ -75,6 +75,13 @@ function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestN
   const [err, setErr] = useState(false);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
+  const [checkinQr, setCheckinQr] = useState("");
+  useEffect(() => {
+    if (!done || ans !== "yes" || !invitationSlug || !checkinToken) { setCheckinQr(""); return; }
+    let cancelled = false;
+    void import("qrcode").then(({ default: QRCode }) => QRCode.toDataURL(`${invitationSlug}:${checkinToken}`, { width: 220, margin: 1 })).then((url) => { if (!cancelled) setCheckinQr(url); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [done, ans, invitationSlug, checkinToken]);
   const replyBy = fmt(new Date(new Date(c.date).getTime() - 30 * 864e5).toISOString(), { day: "numeric", month: "long", year: "numeric" });
   const btn = "flex-1 rounded-full py-3 text-[12px] font-semibold transition";
 
@@ -88,6 +95,14 @@ function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestN
         <p className="mx-auto mt-2 max-w-[240px] text-[12.5px] leading-relaxed text-[var(--mu)]">
           {ans === "yes" ? `We can't wait to celebrate with you${guests > 1 ? ` and your ${guests - 1 === 1 ? "guest" : `${guests - 1} guests`}` : ""}.` : "You'll be missed. Thank you for letting us know."}
         </p>
+        {checkinQr && (
+          <div className="mx-auto mt-5 w-fit rounded-2xl bg-[var(--pn)] p-4 ring-1 ring-[var(--ln)]">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--mu)]">Your check-in pass</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={checkinQr} alt="Your check-in QR code" width={160} height={160} className="mx-auto rounded-xl" />
+            <p className="mt-2 max-w-[160px] text-[10.5px] leading-relaxed text-[var(--mu)]">Show this at the door on the day.</p>
+          </div>
+        )}
         <button type="button" onClick={() => setDone(false)} className="mt-4 text-[11px] font-semibold text-[var(--ac)] underline underline-offset-4">Change my reply</button>
         {!invitationSlug && <p className="mt-3 text-[10px] text-[var(--mu)]">Preview only: replies aren&apos;t sent.</p>}
       </div>
@@ -155,7 +170,7 @@ type ProgrammeItem = { time: string; title: string; description?: string };
 type GiftDetails = { message?: string; accountName?: string; accountNumber?: string; bankName?: string; mobileMoney?: string };
 type InvitationContent = { title?: string | null; story?: string | null; programme?: ProgrammeItem[] | null; giftDetails?: GiftDetails | null; musicUrl?: string | null; mapUrl?: string | null; ceremonyAddress?: string | null; receptionAddress?: string | null };
 
-export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug, invitationCode, invitedGuestName, maxGuests, allowPriceSelection, pricingOptions }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number; allowPriceSelection?: boolean; pricingOptions?: { id: string; name: string; amountZmw: string }[] }) {
+export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug, invitationCode, invitedGuestName, maxGuests, allowPriceSelection, pricingOptions, checkinToken }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number; allowPriceSelection?: boolean; pricingOptions?: { id: string; name: string; amountZmw: string }[]; checkinToken?: string }) {
   const src = photo ?? asset(c.photo ?? "/couple.webp");
   const root = useRef<HTMLDivElement>(null);
   const left = useCountdown(c.date);
@@ -328,7 +343,7 @@ export function InviteScreen({ t, c, interactive = false, photo, content, invita
       <section className={`${sec} pb-14`} data-r>
         <Heading t={t}>Will you join us?</Heading>
         <Rule />
-        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} invitationCode={invitationCode} invitedGuestName={invitedGuestName} maxGuests={maxGuests} allowPriceSelection={allowPriceSelection} pricingOptions={pricingOptions} />
+        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} invitationCode={invitationCode} invitedGuestName={invitedGuestName} maxGuests={maxGuests} allowPriceSelection={allowPriceSelection} pricingOptions={pricingOptions} checkinToken={checkinToken} />
       </section>
 
       <footer className="relative px-7 pb-24 pt-4 text-center">

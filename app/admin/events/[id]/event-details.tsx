@@ -11,8 +11,12 @@ type EventData = {
   receptionName: string | null; receptionAddress: string | null;
   mapUrl: string | null; story: string | null; publishedAt: string | null;
   createdAt: string; updatedAt: string; coupleId: string; coupleName: string;
-  email: string; phone: string | null; coupleStatus: string;
+  email: string; phone: string | null; coupleStatus: string; packageTier: string;
 };
+
+const packages = [
+  { id: "basic", label: "Basic" }, { id: "standard", label: "Standard" }, { id: "premium", label: "Premium" },
+];
 
 const themes = [
   { id: "royal", label: "Royal Plum" }, { id: "ivory", label: "Classic Ivory" },
@@ -59,7 +63,21 @@ export function EventDetails({ eventId }: { eventId: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [packageSaving, setPackageSaving] = useState(false);
   const router = useRouter();
+
+  async function changePackage(nextTier: string) {
+    setPackageSaving(true); setError("");
+    try {
+      const response = await fetch(`/api/admin/events/${eventId}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packageTier: nextTier }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not update the package.");
+      setEvent((current) => current ? { ...current, packageTier: nextTier } : current);
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not update the package."); }
+    finally { setPackageSaving(false); }
+  }
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -139,6 +157,12 @@ export function EventDetails({ eventId }: { eventId: string }) {
             <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Wedding date</p><p className="mt-1.5 text-sm font-semibold text-[#39203c]">{displayDate(event.eventDate)}</p></div>
             <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Celebration venue</p><p className="mt-1.5 text-sm font-semibold text-[#39203c]">{venueSummary}</p></div>
             <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Invitation link</p><p className="mt-1.5 truncate text-sm font-semibold text-[#765179]">{event.slug}</p></div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f0eaf0] px-6 py-4 sm:px-7">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Package</p><p className="mt-1 text-xs text-[#988898]">Premium unlocks QR check-in at the venue.</p></div>
+            <select disabled={packageSaving} value={event.packageTier} onChange={(e) => changePackage(e.target.value)} className="rounded-xl border border-[#e8dfe8] bg-white px-3 py-2 text-sm font-semibold text-[#39203c] outline-none focus:border-[#956d97] disabled:opacity-60">
+              {packages.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
           </div>
         </section>
 

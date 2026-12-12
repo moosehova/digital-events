@@ -69,9 +69,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     const sql = database();
     const code = makeCode();
+    const checkinToken = makeCode() + makeCode();
     const rows = await sql`
-      INSERT INTO invitation_guests (invitation_id, full_name, email, phone, invite_code, max_guests)
-      SELECT id, ${fullName}, ${email}, ${phone}, ${code}, ${maxGuests}
+      INSERT INTO invitation_guests (invitation_id, full_name, email, phone, invite_code, max_guests, checkin_token)
+      SELECT id, ${fullName}, ${email}, ${phone}, ${code}, ${maxGuests}, ${checkinToken}
       FROM invitations WHERE id = ${id}::uuid
       RETURNING id::text AS id, full_name AS "fullName", email, phone,
         invite_code AS "inviteCode", max_guests AS "maxGuests", created_at AS "createdAt"

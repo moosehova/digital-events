@@ -37,7 +37,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         i.ceremony_name AS "ceremonyName", i.ceremony_address AS "ceremonyAddress",
         i.reception_name AS "receptionName", i.reception_address AS "receptionAddress",
         i.map_url AS "mapUrl", i.story, i.programme, i.gift_details AS "giftDetails",
-        i.music_url AS "musicUrl", i.allow_price_selection AS "allowPriceSelection", i.published_at AS "publishedAt",
+        i.music_url AS "musicUrl", i.allow_price_selection AS "allowPriceSelection",
+        i.package_tier AS "packageTier", i.published_at AS "publishedAt",
         i.created_at AS "createdAt", i.updated_at AS "updatedAt",
         c.id::text AS "coupleId", c.display_name AS "coupleName",
         c.email, c.phone, c.status AS "coupleStatus"
@@ -70,6 +71,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       const rows = await sql`UPDATE invitations SET status = ${nextStatus}, published_at = CASE WHEN ${nextStatus} = 'published' THEN COALESCE(published_at, now()) ELSE NULL END, updated_at = now() WHERE id = ${id}::uuid RETURNING id::text AS id, slug, status, published_at AS "publishedAt"`;
       if (!rows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
       await sql`UPDATE couples SET status = CASE WHEN ${nextStatus} = 'archived' THEN 'archived' WHEN ${nextStatus} = 'published' THEN 'active' ELSE 'onboarding' END, updated_at = now() WHERE id = (SELECT couple_id FROM invitations WHERE id = ${id}::uuid)`;
+      return NextResponse.json({ event: rows[0] });
+    }
+    if (Object.keys(body).length === 1 && typeof body.packageTier === "string") {
+      if (!["basic", "standard", "premium"].includes(body.packageTier)) {
+        return NextResponse.json({ error: "Choose a valid package." }, { status: 400 });
+      }
+      const sql = database();
+      const rows = await sql`UPDATE invitations SET package_tier = ${body.packageTier}, updated_at = now() WHERE id = ${id}::uuid RETURNING id::text AS id, package_tier AS "packageTier"`;
+      if (!rows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
       return NextResponse.json({ event: rows[0] });
     }
     const partnerOne = typeof body.partnerOne === "string" ? body.partnerOne.trim() : "";
