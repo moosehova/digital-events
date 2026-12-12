@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 type EventData = {
@@ -58,6 +59,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const router = useRouter();
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -83,13 +85,20 @@ export function EventDetails({ eventId }: { eventId: string }) {
   function update(key: string, value: string) { setForm((current) => ({ ...current, [key]: value })); }
 
   async function save(eventSubmit: React.FormEvent<HTMLFormElement>) {
-    eventSubmit.preventDefault(); setSaving(true); setError(""); setNotice("");
+    eventSubmit.preventDefault();
+    const submitter = (eventSubmit.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const continueToInvitation = submitter?.value === "continue";
+    setSaving(true); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/admin/events/${eventId}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save changes.");
+      if (continueToInvitation) {
+        router.push(`/admin/events/${eventId}/invitation`);
+        return;
+      }
       setNotice("Your event details have been saved.");
       await load();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save changes."); }
@@ -188,8 +197,11 @@ export function EventDetails({ eventId }: { eventId: string }) {
           </section>
 
           <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-[#eadfea] bg-white/95 p-3 shadow-[0_8px_30px_rgba(45,20,49,0.10)] backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <p className="px-1 text-xs text-[#988898]">Your changes update this event and its invitation record.</p>
-            <button disabled={saving} className="rounded-xl bg-[#512653] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f1c42] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save event details"}</button>
+            <p className="px-1 text-xs text-[#988898]">Save here, or save and continue to the next step.</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button type="submit" name="intent" value="save" disabled={saving} className="rounded-xl border border-[#e8dfe8] bg-white px-5 py-3 text-sm font-semibold text-[#765179] transition hover:bg-[#fbf8fb] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>
+              <button type="submit" name="intent" value="continue" disabled={saving} className="rounded-xl bg-[#512653] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f1c42] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save & continue →"}</button>
+            </div>
           </div>
         </form>
         <p className="mt-5 text-center text-[11px] text-[#b0a3b1]">Created {new Date(event.createdAt).toLocaleDateString("en-ZM")} · Last updated {new Date(event.updatedAt).toLocaleDateString("en-ZM")}</p>
