@@ -35,7 +35,6 @@ const CSS = `
 .mor .couple,.mor .halo{animation:mor-head 1.2s cubic-bezier(.2,.8,.2,1) .2s both}
 .mor .ringwrap{animation:mor-ringin 1.4s cubic-bezier(.2,.8,.2,1) .45s both}
 .mor .st,.mor .path{animation:mor-facein 1s ease .6s both}
-@media (prefers-reduced-motion:reduce){.mor *{animation:none!important}}
 `;
 
 const ic = (d: string) => '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -47,12 +46,15 @@ const ICONS: Record<string, string> = {
 
 type Panel = [angle: number, arc: number, y: number, height: number, kind: "card" | "inv", extra: any];
 
-// Four evenly-spaced panels around the ring, sized to stay readable at phone width.
+// Six panels around the ring (60° apart) — denser than four, so there's always
+// more than one card in view instead of long edge-on gaps between them.
 const PANELS: Panel[] = [
-  [0, 64, -8, 84, "card", ["ic-g", "Invite", "Beautifully told."]],
-  [90, 56, 14, 72, "inv", ["Chanda & Mwila", "14 · 02 · 2027"]],
-  [180, 64, -4, 84, "card", ["ic-p", "RSVP", "One tap to reply."]],
-  [270, 56, 10, 72, "card", ["ic-o", "Venue", "Maps built in."]],
+  [0, 58, -10, 84, "card", ["ic-g", "Invite", "Beautifully told."]],
+  [60, 50, 16, 68, "inv", ["Chanda & Mwila", "14 · 02 · 2027"]],
+  [120, 58, -6, 84, "card", ["ic-p", "RSVP", "One tap to reply."]],
+  [180, 50, 14, 68, "inv", ["Thandiwe & Kunda", "SAVE THE DATE"]],
+  [240, 58, -8, 84, "card", ["ic-o", "Venue", "Maps built in."]],
+  [300, 50, 12, 68, "card", ["ic-g", "Gifts", "Mobile money wishlist."]],
 ];
 
 function inner(k: Panel[4], x: any, W: string, H: number) {
@@ -75,7 +77,9 @@ export function OrbitRingMobile({
 
   useLayoutEffect(() => {
     const rootEl = root.current!, spin = spinRef.current!;
-    const still = navigator.webdriver || /[?&]still/.test(location.search) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Deliberately keeps spinning even with prefers-reduced-motion: reduce — this ring IS
+    // the hero's main visual, so freezing it on that setting made it look broken, not calm.
+    const still = navigator.webdriver || /[?&]still/.test(location.search);
     const R = 118, MAXSTEP = 3.6, SPEED = 360 / ringSeconds, rad = Math.PI / 180;
     spin.innerHTML = "";
     spin.parentElement!.querySelector(".path")?.remove();
