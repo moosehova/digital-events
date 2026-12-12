@@ -8,7 +8,7 @@ import { themes, type Couple, type Theme } from "@/components/invite/themes";
 
 // Scales the 360px-wide invitation to fit its box's actual width, and keeps it
 // manually scrollable (not an auto-playing loop) so the full design can be checked.
-function ScaledPreview({ t, c }: { t: Theme; c: Couple }) {
+function ScaledPreview({ t, c, content }: { t: Theme; c: Couple; content: { title: string; story: string; programme: ProgrammeItem[]; giftDetails: GiftDetails; musicUrl: string; mapUrl: string; ceremonyAddress: string; receptionAddress: string } }) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -29,7 +29,7 @@ function ScaledPreview({ t, c }: { t: Theme; c: Couple }) {
   return (
     <div ref={box} style={{ height }} className="relative w-full overflow-hidden">
       <div ref={inner} className="absolute left-0 top-0 w-[360px] origin-top-left" style={{ transform: `scale(${scale})` }}>
-        <InviteScreen t={t} c={c} interactive={false} />
+        <InviteScreen t={t} c={c} interactive={false} content={content} />
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
           </form>
           <aside id="live-preview" className="xl:sticky xl:top-5 scroll-mt-6">
             <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">LIVE PREVIEW</p><p className="mt-1 text-sm font-semibold">{selectedTheme.name}</p></div><button type="button" onClick={() => setPreview((v) => !v)} className="rounded-lg border border-[#e8dfe8] bg-white px-3 py-2 text-xs font-semibold text-[#765179]">{preview ? "Hide preview" : "Show preview"}</button></div>
-            {preview && <div className="mx-auto max-h-[720px] max-w-[390px] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><ScaledPreview t={selectedTheme} c={couple} /></div>}
+            {preview && <div className="mx-auto max-h-[720px] max-w-[390px] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><ScaledPreview t={selectedTheme} c={couple} content={{ title: form.title, story: form.story, programme, giftDetails: gifts, musicUrl: form.musicUrl, mapUrl: form.mapUrl, ceremonyAddress: form.ceremonyAddress, receptionAddress: form.receptionAddress }} /></div>}
             <p className="mt-3 text-center text-xs leading-5 text-[#988898]">Preview uses the existing invitation design. RSVP is disabled here. Save keeps this invitation private as a draft.</p>
           </aside>
         </div>
