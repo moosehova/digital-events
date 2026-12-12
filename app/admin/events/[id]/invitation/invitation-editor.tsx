@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { EventWorkspaceNav } from "@/components/admin/event-workspace-nav";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { InviteScreen } from "@/components/invite/invite-screen";
+import { ScaledScreen } from "@/components/invite/phone";
 import { themes, type Couple } from "@/components/invite/themes";
 
 type ProgrammeItem = { time: string; title: string; description: string };
@@ -151,7 +151,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
           </form>
           <aside id="live-preview" className="xl:sticky xl:top-5 scroll-mt-6">
             <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">LIVE PREVIEW</p><p className="mt-1 text-sm font-semibold">{selectedTheme.name}</p></div><button type="button" onClick={() => setPreview((v) => !v)} className="rounded-lg border border-[#e8dfe8] bg-white px-3 py-2 text-xs font-semibold text-[#765179]">{preview ? "Hide preview" : "Show preview"}</button></div>
-            {preview && <div className="mx-auto max-h-[780px] max-w-[390px] overflow-y-auto rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl"><div className="w-[360px] origin-top-left" style={{ transform: "scale(.94)", marginBottom: "-4%" }}><InviteScreen t={selectedTheme} c={couple} interactive={false} /></div></div>}
+            {preview && <div className="relative mx-auto aspect-[9/19] max-w-[390px] overflow-hidden rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl"><ScaledScreen t={selectedTheme} c={couple} autoScroll /></div>}
             <p className="mt-3 text-center text-xs leading-5 text-[#988898]">Preview uses the existing invitation design. RSVP is disabled here. Save keeps this invitation private as a draft.</p>
           </aside>
         </div>
