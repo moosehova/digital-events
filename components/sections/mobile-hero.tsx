@@ -12,7 +12,7 @@ import { OrbitRingMobile } from "@/components/ui/orbit-ring-mobile";
 // resized and simplified so text and tap targets stay readable on a phone.
 export function MobileHero() {
   return (
-    <section className="relative overflow-x-hidden bg-[radial-gradient(600px_420px_at_50%_85%,#f5d9e0,transparent_70%)] px-5 pb-0 pt-5 md:hidden">
+    <section className="relative bg-[radial-gradient(600px_420px_at_50%_85%,#f5d9e0,transparent_70%)] px-5 pb-0 pt-5 md:hidden">
       <header className="flex items-center justify-between">
         <a href="/" className={`${serif} flex items-center gap-2 text-[22px] font-semibold text-[#2d1431]`}>
           <svg className="h-4 w-6 text-[#5b2160]" viewBox="0 0 31 21" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="10.5" r="8" /><circle cx="20" cy="10.5" r="8" /></svg>
