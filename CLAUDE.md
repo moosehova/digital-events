@@ -27,13 +27,16 @@ Next.js 15 (App Router, `output: "export"` static site) · React 19 · Tailwind 
 - Keep thumbnails non-interactive (`ScaledScreen`); never nest buttons inside the gallery's clickable phone (it contains RSVP buttons).
 
 ## Deploy
-`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`.
-- Without `public/CNAME`: base path `/<repo-name>` → https://moosehova.github.io/digital-events/
-- With `public/CNAME` = `digitalevents.pwhost.cc`: root path. DNS: CNAME `digitalevents` → `moosehova.github.io`.
+Cloudflare Workers static assets (not GitHub Pages). `wrangler.jsonc` points `assets.directory` at `out/` (the static export, no SSR/OpenNext — this site has no server code).
+- Manual deploy: `npm run deploy` (runs `next build` then `wrangler deploy`).
+- Live at https://digital-events.moosehova.workers.dev, account moosehova@gmail.com (`cf`/`wrangler` are both logged in).
+- `.github/workflows/deploy.yml` redeploys on every push to `main` via `cloudflare/wrangler-action`, using the `CLOUDFLARE_API_TOKEN` repo secret.
+- Custom domain: once `digitalevents.pwhost.cc` is ready, add a Worker route / custom domain for it in the Cloudflare dashboard (Workers & Pages → digital-events → Settings → Domains & Routes) and point DNS there — no `public/CNAME` needed (that was the GitHub Pages mechanism).
+- `cloudflare.config.ts` and `open-next.config.ts` were auto-scaffolded by a `cf build` run and are unused/disabled (`.disabled` suffix) — this is a pure static export, not an OpenNext SSR Worker. Safe to delete if confirmed unneeded.
 
 ## Status / next steps
-1. Create GitHub repo `moosehova/digital-events` (public, empty), `git remote add origin ...`, push `main`, then Settings → Pages → Source: GitHub Actions.
-2. Switch to the custom domain once DNS is set.
+1. ~~Create GitHub repo, push `main`~~ — done: https://github.com/moosehova/digital-events, deployed to Cloudflare.
+2. Switch to the custom domain (`digitalevents.pwhost.cc`) once DNS is set — see Deploy section above.
 3. Owner is sourcing a couple photo per design (transparent cut-outs) → `public/designs/<id>.webp`.
 4. RSVP is preview-only. Next: backend to save RSVPs and a guest-list view per couple.
 5. Idea: HyperFrames (HTML → MP4) video version of each couple's opening for WhatsApp status.

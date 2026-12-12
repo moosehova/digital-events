@@ -4,3 +4,13 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
+
+# wrangler (Cloudflare deploy)
+.wrangler
+.dev.vars*
+.env*
+!.env.example
+
+# unused scaffolding from an exploratory `cf build` (OpenNext SSR path, not used — this is a static export)
+.open-next/
+*.disabled

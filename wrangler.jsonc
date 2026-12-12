@@ -1,0 +1,10 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "digital-events",
+	"compatibility_date": "2026-12-10",
+	// Static export (next.config.mjs: output: "export") — plain static-assets Worker, no SSR.
+	"assets": {
+		"directory": "out",
+		"not_found_handling": "404-page"
+	}
+}
