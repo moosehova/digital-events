@@ -5,7 +5,7 @@ import { asset } from "@/lib/asset";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { Check, Clock, Gift, Heart, MapPin, Minus, Plus, Shirt } from "lucide-react";
+import { Check, Clock, Gift, Heart, MapPin, Minus, Plus } from "lucide-react";
 import { Decor } from "./decor";
 import type { Couple, Theme } from "./themes";
 import { useCountdown } from "./use-countdown";
@@ -186,7 +186,6 @@ export function InviteScreen({ t, c, interactive = false, photo, content, invita
     fontSize: t.script ? 62 : t.caps ? 34 : 50, letterSpacing: t.caps ? ".08em" : "-.01em", textTransform: t.caps ? "uppercase" : undefined,
     ...(t.foil ? { backgroundImage: t.foil, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" } : { color: t.text }),
   };
-  const maps = (v: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v}, ${c.city}, Zambia`)}`;
   const time = fmt(c.date, { hour: "2-digit", minute: "2-digit", hour12: false });
   const sec = "relative px-7 py-10";
   const card = "rounded-3xl bg-[var(--pn)] p-5 ring-1 ring-[var(--ln)]";
