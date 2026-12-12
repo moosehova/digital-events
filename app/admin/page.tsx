@@ -22,18 +22,6 @@ export default async function AdminPage() {
 
   return (
     <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
-      <header className="border-b border-[#eee7ee] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#512653] font-bold text-white">D</div>
-            <div><p className="text-sm font-bold tracking-wide">DIGITAL EVENTS</p><p className="text-xs text-[#988898]">Administration</p></div>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-[#806f80] sm:block">{session.user.email}</span>
-            <AdminSignOut />
-          </div>
-        </div>
-      </header>
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">CONTROL CENTRE</p><h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Good to have you back.</h1><p className="mt-2 text-sm text-[#887a88]">Here’s your workspace for everything happening across Digital Events.</p></div>
