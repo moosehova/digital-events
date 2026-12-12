@@ -5,6 +5,10 @@
   "compatibility_date": "2026-12-12",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
+  "vars": {
+    "BETTER_AUTH_URL": "https://digitalevents.pwhost.cc",
+    "ADMIN_EMAIL": "moosehova@gmail.com"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

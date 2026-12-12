@@ -14,14 +14,12 @@ export function createAuth() {
   const databaseUrl = requiredEnv("DATABASE_URL");
   const secret = requiredEnv("BETTER_AUTH_SECRET");
   const baseURL = process.env.BETTER_AUTH_URL || "https://digitalevents.pwhost.cc";
+  const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || baseURL)
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-  // Neon HTTP is stateless and safe for Workers request lifecycles.
-  // Better Auth's Cloudflare guide advises against keeping TCP pools alive
-  // across requests, even when using Hyperdrive.
   const client = neon(databaseUrl);
   const db = drizzle(client, { schema: authSchema });
 
@@ -37,6 +35,21 @@ export function createAuth() {
     user: {
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "user", input: false },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (newUser) => ({
+            data: {
+              ...newUser,
+              role:
+                adminEmail && newUser.email.toLowerCase() === adminEmail
+                  ? "admin"
+                  : "user",
+            },
+          }),
+        },
       },
     },
     emailAndPassword: {
