@@ -32,9 +32,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       SELECT g.id::text AS id, g.full_name AS "fullName", g.email, g.phone,
         g.invite_code AS "inviteCode", g.max_guests AS "maxGuests",
         g.created_at AS "createdAt", r.response, r.guest_count AS "guestCount",
-        r.submitted_at AS "respondedAt"
+        r.submitted_at AS "respondedAt", po.name AS "selectedPriceName", po.amount_zmw::text AS "selectedPriceAmountZmw"
       FROM invitation_guests g
       LEFT JOIN rsvps r ON r.guest_id = g.id
+      LEFT JOIN event_pricing_options po ON po.id = r.pricing_option_id
       WHERE g.invitation_id = ${id}::uuid AND g.archived_at IS NULL
       ORDER BY g.created_at DESC
     `;
