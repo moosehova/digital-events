@@ -96,7 +96,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           theme_id = ${theme}, ceremony_name = ${ceremonyName},
           ceremony_address = ${ceremonyAddress}, reception_name = ${receptionName},
           reception_address = ${receptionAddress}, map_url = ${mapUrl},
-          story = ${story}, programme = ${JSON.stringify(programme)}::jsonb,\n          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${musicUrl}, updated_at = now()
+          story = ${story}, programme = ${JSON.stringify(programme)}::jsonb,
+          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${musicUrl}, updated_at = now()
       WHERE id = ${id}::uuid AND EXISTS (SELECT 1 FROM updated_couple)
       RETURNING id::text AS id, slug, status, updated_at AS "updatedAt"
     `;
