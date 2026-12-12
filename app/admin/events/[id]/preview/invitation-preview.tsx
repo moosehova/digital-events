@@ -16,7 +16,7 @@ type EventData = {
   programme: ProgrammeItem[] | null; giftDetails: GiftDetails | null; musicUrl: string | null;
 };
 
-function PreviewFrame({ theme, couple }: { theme: Theme; couple: Couple }) {
+function PreviewFrame({ theme, couple, content }: { theme: Theme; couple: Couple; content: { title: string | null; story: string | null; programme: ProgrammeItem[] | null; giftDetails: GiftDetails | null; musicUrl: string | null; mapUrl: string | null; ceremonyAddress: string | null; receptionAddress: string | null } }) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -36,7 +36,7 @@ function PreviewFrame({ theme, couple }: { theme: Theme; couple: Couple }) {
   }, [theme, couple]);
   return <div ref={box} style={{ height }} className="relative w-full overflow-hidden rounded-[28px] bg-white">
     <div ref={inner} className="absolute left-0 top-0 w-[360px] origin-top-left" style={{ transform: `scale(${scale})` }}>
-      <InviteScreen t={theme} c={couple} interactive={false} />
+      <InviteScreen t={theme} c={couple} interactive={false} content={content} />
     </div>
   </div>;
 }
@@ -84,7 +84,7 @@ export function InvitationPreview({ eventId }: { eventId: string }) {
           <section className="rounded-2xl border border-[#eee7ee] bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">GUEST VIEW</p><p className="mt-1 text-sm font-semibold">{theme.name}</p></div><span className="text-xs text-[#988898]">Scroll to explore</span></div>
             <div className="mx-auto max-w-[390px] overflow-hidden rounded-[34px] border-[8px] border-[#241b25] bg-white p-1 shadow-xl">
-              <div className="max-h-[78vh] overflow-y-auto rounded-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><PreviewFrame theme={theme} couple={couple} /></div>
+              <div className="max-h-[78vh] overflow-y-auto rounded-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><PreviewFrame theme={theme} couple={couple} content={{ title: event.title, story: event.story, programme: event.programme, giftDetails: event.giftDetails, musicUrl: event.musicUrl, mapUrl: event.mapUrl, ceremonyAddress: event.ceremonyAddress, receptionAddress: event.receptionAddress }} /></div>
             </div>
             <p className="mt-4 text-center text-xs leading-5 text-[#988898]">This is a private design preview. RSVP submissions are disabled and the invitation is not made public by viewing it.</p>
           </section>
