@@ -6,36 +6,102 @@ import { createAuth } from "@/app/lib/auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await createAuth().api.getSession({ headers: await headers() });
-    if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
-    const role = (session.user as typeof session.user & { role?: string }).role;
-    if (role !== "admin") return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+async function requireAdmin() {
+  const session = await createAuth().api.getSession({ headers: await headers() });
+  if (!session) return false;
+  return (session.user as typeof session.user & { role?: string }).role === "admin";
+}
 
+function database() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("Database connection is not configured.");
+  return neon(url);
+}
+
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
-    const body = await request.json() as { status?: string };
-    if (!["draft", "published", "archived"].includes(body.status ?? "")) {
-      return NextResponse.json({ error: "Choose a valid event status." }, { status: 400 });
-    }
-    const url = process.env.DATABASE_URL;
-    if (!url) throw new Error("Database connection is not configured.");
-    const sql = neon(url);
+    const sql = database();
     const rows = await sql`
-      UPDATE invitations
-      SET status = ${body.status},
-          published_at = CASE
-            WHEN ${body.status} = 'published' THEN COALESCE(published_at, now())
-            ELSE published_at
-          END,
-          updated_at = now()
-      WHERE id = ${id}::uuid
-      RETURNING id::text AS id, status, published_at AS "publishedAt"
+      SELECT i.id::text AS id, i.slug, i.title, i.partner_one AS "partnerOne",
+        i.partner_two AS "partnerTwo", i.event_date AS "eventDate",
+        i.timezone, i.theme_id AS theme, i.status,
+        i.ceremony_name AS "ceremonyName", i.ceremony_address AS "ceremonyAddress",
+        i.reception_name AS "receptionName", i.reception_address AS "receptionAddress",
+        i.map_url AS "mapUrl", i.story, i.programme, i.gift_details AS "giftDetails",
+        i.music_url AS "musicUrl", i.published_at AS "publishedAt",
+        i.created_at AS "createdAt", i.updated_at AS "updatedAt",
+        c.id::text AS "coupleId", c.display_name AS "coupleName",
+        c.email, c.phone, c.status AS "coupleStatus"
+      FROM invitations i
+      INNER JOIN couples c ON c.id = i.couple_id
+      WHERE i.id = ${id}::uuid
+      LIMIT 1
     `;
     if (!rows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
     return NextResponse.json({ event: rows[0] });
   } catch (error) {
-    console.error("Admin event update failed:", error);
-    return NextResponse.json({ error: "Could not update this event." }, { status: 500 });
+    console.error("Admin event details failed:", error);
+    return NextResponse.json({ error: "Could not load event details." }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    const { id } = await context.params;
+    const body = await request.json() as Record<string, unknown>;
+    const partnerOne = typeof body.partnerOne === "string" ? body.partnerOne.trim() : "";
+    const partnerTwo = typeof body.partnerTwo === "string" ? body.partnerTwo.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const phone = typeof body.phone === "string" && body.phone.trim() ? body.phone.trim() : null;
+    const eventDate = typeof body.eventDate === "string" ? body.eventDate : "";
+    const theme = typeof body.theme === "string" ? body.theme : "";
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const ceremonyName = typeof body.ceremonyName === "string" && body.ceremonyName.trim() ? body.ceremonyName.trim() : null;
+    const ceremonyAddress = typeof body.ceremonyAddress === "string" && body.ceremonyAddress.trim() ? body.ceremonyAddress.trim() : null;
+    const receptionName = typeof body.receptionName === "string" && body.receptionName.trim() ? body.receptionName.trim() : null;
+    const receptionAddress = typeof body.receptionAddress === "string" && body.receptionAddress.trim() ? body.receptionAddress.trim() : null;
+    const mapUrl = typeof body.mapUrl === "string" && body.mapUrl.trim() ? body.mapUrl.trim() : null;
+    const story = typeof body.story === "string" && body.story.trim() ? body.story.trim() : null;
+
+    if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || Number.isNaN(Date.parse(eventDate))) {
+      return NextResponse.json({ error: "Enter both partner names, a valid contact email and a valid wedding date." }, { status: 400 });
+    }
+    if (!["royal", "ivory", "emerald", "chitenge", "blush", "sage"].includes(theme)) {
+      return NextResponse.json({ error: "Choose a valid invitation theme." }, { status: 400 });
+    }
+    if (mapUrl && !/^https:\/\//i.test(mapUrl)) return NextResponse.json({ error: "Map link must start with https://." }, { status: 400 });
+
+    const sql = database();
+    const rows = await sql`
+      WITH target AS (
+        SELECT couple_id FROM invitations WHERE id = ${id}::uuid
+      ), updated_couple AS (
+        UPDATE couples
+        SET display_name = ${partnerOne + " & " + partnerTwo},
+            email = ${email}, phone = ${phone}, updated_at = now()
+        WHERE id = (SELECT couple_id FROM target)
+        RETURNING id
+      )
+      UPDATE invitations
+      SET partner_one = ${partnerOne}, partner_two = ${partnerTwo},
+          title = ${title || null}, event_date = ${new Date(eventDate).toISOString()},
+          theme_id = ${theme}, ceremony_name = ${ceremonyName},
+          ceremony_address = ${ceremonyAddress}, reception_name = ${receptionName},
+          reception_address = ${receptionAddress}, map_url = ${mapUrl},
+          story = ${story}, updated_at = now()
+      WHERE id = ${id}::uuid AND EXISTS (SELECT 1 FROM updated_couple)
+      RETURNING id::text AS id, slug, status, updated_at AS "updatedAt"
+    `;
+    if (!rows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
+    return NextResponse.json({ event: rows[0] });
+  } catch (error) {
+    console.error("Admin event save failed:", error);
+    const message = error instanceof Error && error.message.toLowerCase().includes("unique")
+      ? "That contact email is already assigned to another couple."
+      : "Could not save event changes. Please check the details and try again.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
