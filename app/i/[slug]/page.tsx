@@ -6,10 +6,11 @@ import { themes } from "@/components/invite/themes";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ code?: string }> };
 
-export default async function PublicInvitationPage({ params }: PageProps) {
+export default async function PublicInvitationPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const { code } = await searchParams;
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error("Database connection is not configured.");
   const sql = neon(databaseUrl);
@@ -23,6 +24,16 @@ export default async function PublicInvitationPage({ params }: PageProps) {
   `;
   const event = rows[0];
   if (!event) notFound();
+  let invitedGuest: { fullName: string; maxGuests: number } | null = null;
+  if (code && /^[a-f0-9]{36}$/.test(code)) {
+    const guests = await sql`
+      SELECT g.full_name AS "fullName", g.max_guests AS "maxGuests"
+      FROM invitation_guests g
+      INNER JOIN invitations i ON i.id = g.invitation_id
+      WHERE i.slug = ${slug} AND g.invite_code = ${code} LIMIT 1
+    `;
+    if (guests.length) invitedGuest = guests[0] as { fullName: string; maxGuests: number };
+  }
   const theme = themes.find((item) => item.id === event.theme) ?? themes[0];
   const couple = {
     a: String(event.partnerOne), b: String(event.partnerTwo),
@@ -42,7 +53,7 @@ export default async function PublicInvitationPage({ params }: PageProps) {
     <main className="min-h-screen bg-[#f5f1f4] py-6 sm:py-10">
       <div className="mx-auto w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[30px] bg-white shadow-2xl">
         <div className="max-h-[calc(100vh-32px)] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <InviteScreen t={theme} c={couple} content={content} interactive invitationSlug={String(event.slug)} />
+          <InviteScreen t={theme} c={couple} content={content} interactive invitationSlug={String(event.slug)} invitationCode={invitedGuest ? code : undefined} invitedGuestName={invitedGuest?.fullName} maxGuests={invitedGuest?.maxGuests} />
         </div>
       </div>
     </main>
