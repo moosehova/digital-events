@@ -200,7 +200,7 @@ export function InviteScreen({ t, c, interactive = false, photo }: { t: Theme; c
             </>
           )}
           </div>
-          <img src={src} alt={`${c.a} and ${c.b}`} className="inv-photo absolute bottom-0 left-1/2 w-[300px] max-w-none -translate-x-1/2 drop-shadow-[0_18px_24px_rgba(0,0,0,.25)]" />
+          <img src={src} alt={`${c.a} and ${c.b}`} className="inv-photo absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,.25)]" />
         </div>
       </section>
 

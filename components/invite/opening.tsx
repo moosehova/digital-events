@@ -77,7 +77,9 @@ function Inside({ t, c, photo }: { t: Theme; c: Couple; photo: string }) {
       <svg className="op-in-rule absolute left-1/2 top-[188px] -translate-x-1/2" width="150" height="14" viewBox="0 0 150 14" fill="none" stroke={t.accent} strokeWidth="1"><path d="M2 7H62M88 7H148" /><path d="M75 12s-7-4-7-8a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 4-7 8-7 8z" /></svg>
       <p className="op-in-date absolute inset-x-0 top-[208px] text-center text-[9px] font-semibold uppercase tracking-[0.28em]" style={{ color: t.muted }}>{fmt(c.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
       <div className="op-in-back absolute bottom-0 left-1/2 h-[170px] w-[170px] -translate-x-1/2 translate-y-6 rounded-t-full" style={{ background: t.backdrop }} />
-      <img className="op-in-photo absolute bottom-0 left-1/2 w-[196px] max-w-none -translate-x-1/2" src={photo} alt="" />
+      <div className="absolute bottom-0 left-1/2 h-[210px] w-[220px] -translate-x-1/2">
+        <img className="op-in-photo absolute inset-0 h-full w-full object-contain object-bottom" src={photo} alt="" />
+      </div>
     </div>
   );
 }
