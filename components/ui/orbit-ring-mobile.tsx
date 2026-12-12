@@ -15,14 +15,14 @@ const CSS = `
 .mor .couple{position:absolute;left:50%;bottom:0;width:72%;translate:-50% 0;max-width:none;filter:drop-shadow(0 18px 24px rgba(91,33,96,.22))}
 .mor .ringwrap{position:absolute;left:50%;bottom:40%;width:0;height:0;transform-style:preserve-3d}
 /* Small, to one side — flat 2D overlay outside the ring's 3D/perspective context so it isn't magnified or displaced by it. */
-.mor .phone-slot{position:absolute;z-index:5;left:82%;bottom:28%;width:24%;translate:-50% 0;transform:rotate(8deg);filter:drop-shadow(0 14px 18px rgba(45,20,49,.4))}
+.mor .phone-slot{position:absolute;z-index:5;left:80%;bottom:60%;width:24%;translate:-50% 0;transform:rotate(8deg);filter:drop-shadow(0 14px 18px rgba(45,20,49,.4))}
 .mor .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(14deg) rotateZ(-2deg)}
 .mor .spin,.mor .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .mor .path{position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(91,33,96,.15);clip-path:inset(0 0 50% 0)}
 .mor .st{position:absolute;overflow:hidden}
 .mor .pn{position:absolute;left:0;top:0;border-radius:13px;overflow:hidden}
-.mor .pn.glass{background:linear-gradient(170deg,#fffdfb,#fbf1ee);box-shadow:0 0 0 1px rgba(91,33,96,.06),inset 0 1px 0 rgba(255,255,255,.7),0 14px 24px -14px rgba(91,33,96,.38)}
-.mor .pn.inv{background:linear-gradient(135deg,#5b2160,#3a1440);box-shadow:0 0 0 1px rgba(91,33,96,.06),0 14px 24px -14px rgba(91,33,96,.38)}
+.mor .pn.glass{background:linear-gradient(170deg,rgba(255,253,251,.55),rgba(251,241,238,.55));backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);box-shadow:0 0 0 1px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.7),0 14px 24px -14px rgba(91,33,96,.38)}
+.mor .pn.inv{background:linear-gradient(135deg,rgba(91,33,96,.6),rgba(58,20,64,.6));backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 24px -14px rgba(91,33,96,.38)}
 .mor .pn .fr{position:absolute;inset:5px;border:1px solid rgba(214,180,120,.75);border-radius:9px}
 .mor .pn em{position:absolute;left:0;right:0;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:14px;line-height:15px;background:linear-gradient(100deg,#b8893f,#f7e3a8 38%,#c9a157 58%,#f6dfa4 80%,#b8893f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mor .pn u{position:absolute;left:0;right:0;text-align:center;text-decoration:none;font-size:7px;font-weight:600;letter-spacing:.2em;color:#d6b478}
@@ -87,7 +87,7 @@ export function OrbitRingMobile({
     // Deliberately keeps spinning even with prefers-reduced-motion: reduce — this ring IS
     // the hero's main visual, so freezing it on that setting made it look broken, not calm.
     const still = navigator.webdriver || /[?&]still/.test(location.search);
-    const R = 118, MAXSTEP = 3.6, SPEED = 360 / ringSeconds, rad = Math.PI / 180;
+    const R = 148, MAXSTEP = 3.6, SPEED = 360 / ringSeconds, rad = Math.PI / 180;
     spin.innerHTML = "";
     spin.parentElement!.querySelector(".path")?.remove();
     const path = document.createElement("div");
