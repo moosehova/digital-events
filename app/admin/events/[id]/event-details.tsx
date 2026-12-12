@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { EventWorkspaceNav } from "@/components/admin/event-workspace-nav";
 import { useCallback, useEffect, useState } from "react";
 
 type EventData = {
@@ -83,12 +82,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
 
   return (
     <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
-      <header className="border-b border-[#eee7ee] bg-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-        <div><p className="text-sm font-bold tracking-wide">DIGITAL EVENTS</p><p className="text-xs text-[#988898]">Event details</p></div>
-        <div className="flex gap-2"><Link href={`/admin/events/${eventId}/invitation`} className="rounded-xl bg-[#512653] px-4 py-2 text-sm font-semibold text-white">Edit invitation</Link><Link href="/admin/events" className="rounded-xl border border-[#eadfea] px-4 py-2 text-sm font-semibold text-[#765179]">← All events</Link></div>
-      </div></header>
       <div className="mx-auto max-w-5xl px-5 py-9 sm:px-8">
-        <EventWorkspaceNav eventId={eventId} active="details" />
         <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">EVENT WORKSPACE · {event.status.toUpperCase()}</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">{event.partnerOne} & {event.partnerTwo}</h1>
