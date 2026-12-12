@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
   const session = await createAuth().api.getSession({ headers: await headers() });
-  const role = (session?.user as (typeof session.user & { role?: string }) | undefined)?.role;
   if (!session) redirect("/login");
+  const role = (session.user as typeof session.user & { role?: string }).role;
   if (role !== "admin") redirect("/login?error=unauthorised");
 
   return (
