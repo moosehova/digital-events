@@ -42,8 +42,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       acc.total += 1;
       if (guest.response) acc.responded += 1;
       else acc.pending += 1;
+      if (guest.response === "accepted") { acc.accepted += 1; acc.attending += Number(guest.guestCount) || 0; }
+      if (guest.response === "declined") acc.declined += 1;
       return acc;
-    }, { total: 0, responded: 0, pending: 0 });
+    }, { total: 0, responded: 0, pending: 0, accepted: 0, declined: 0, attending: 0 });
     return NextResponse.json({ event: event[0], guests, counts });
   } catch (error) {
     console.error("Guest invitation list failed:", error);
