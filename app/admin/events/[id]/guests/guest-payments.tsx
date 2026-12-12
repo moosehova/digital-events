@@ -11,7 +11,8 @@ const money = (v: string | number) => "K" + Number(v || 0).toLocaleString("en-ZM
 export function GuestPayments({ eventId, guests }: { eventId: string; guests: Guest[] }) {
   const [prices, setPrices] = useState<Price[]>([]);
   const [data, setData] = useState<Data | null>(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState("Single");
+  const [priceType, setPriceType] = useState("Single");
   const [price, setPrice] = useState("");
   const [guestForPrice, setGuestForPrice] = useState("");
   const [priceForGuest, setPriceForGuest] = useState("");
@@ -55,8 +56,9 @@ export function GuestPayments({ eventId, guests }: { eventId: string; guests: Gu
       <div className="rounded-xl bg-[#faf7fa] p-4"><p className="text-xs text-[#887a88]">Collected</p><p className="mt-1 text-xl font-semibold">{money(data?.totals.collectedZmw || 0)}</p></div>
       <div className="rounded-xl bg-[#faf7fa] p-4"><p className="text-xs text-[#887a88]">Outstanding</p><p className="mt-1 text-xl font-semibold">{money(Number(data?.totals.expectedZmw || 0) - Number(data?.totals.collectedZmw || 0))}</p></div>
     </div>
-    <form className="grid gap-2 sm:grid-cols-[1fr_160px_auto]" onSubmit={async e => { e.preventDefault(); if (await submit("/api/admin/events/" + eventId + "/pricing", { name, amountZmw: price }, "Event price added.")) { setName(""); setPrice(""); } }}>
-      <input required value={name} onChange={e => setName(e.target.value)} placeholder="Price name e.g. Individual" className="rounded-xl border border-[#eadfea] px-3 py-3 text-sm" />
+    <form className="grid gap-2 sm:grid-cols-[150px_1fr_160px_auto]" onSubmit={async e => { e.preventDefault(); const label = priceType === "Custom" ? name.trim() : priceType; if (await submit("/api/admin/events/" + eventId + "/pricing", { name: label, amountZmw: price }, "Event price added.")) { setName(""); setPrice(""); setPriceType("Single"); } }}>
+      <select value={priceType} onChange={e => { setPriceType(e.target.value); setName(e.target.value === "Custom" ? "" : e.target.value); }} className="rounded-xl border border-[#eadfea] px-3 py-3 text-sm"><option value="Single">Single</option><option value="Couple">Couple</option><option value="Custom">Custom</option></select>
+      {priceType === "Custom" ? <input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Custom name e.g. Family table" className="rounded-xl border border-[#eadfea] px-3 py-3 text-sm" /> : <div className="flex items-center rounded-xl bg-[#faf7fa] px-3 py-3 text-sm font-semibold text-[#765179]">{priceType} price</div>}
       <input required type="number" min="0.01" step="0.01" value={price} onChange={e => setPrice(e.target.value)} placeholder="Amount (ZMW)" className="rounded-xl border border-[#eadfea] px-3 py-3 text-sm" />
       <button disabled={busy} className="rounded-xl bg-[#512653] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">Add price</button>
     </form>
