@@ -65,6 +65,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const receptionAddress = typeof body.receptionAddress === "string" && body.receptionAddress.trim() ? body.receptionAddress.trim() : null;
     const mapUrl = typeof body.mapUrl === "string" && body.mapUrl.trim() ? body.mapUrl.trim() : null;
     const story = typeof body.story === "string" && body.story.trim() ? body.story.trim() : null;
+    const musicUrl = typeof body.musicUrl === "string" && body.musicUrl.trim() ? body.musicUrl.trim() : null;
+    const programme = Array.isArray(body.programme) ? body.programme : [];
+    const giftDetails = body.giftDetails && typeof body.giftDetails === "object" && !Array.isArray(body.giftDetails)
+      ? body.giftDetails
+      : {};
 
     if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || Number.isNaN(Date.parse(eventDate))) {
       return NextResponse.json({ error: "Enter both partner names, a valid contact email and a valid wedding date." }, { status: 400 });
@@ -91,7 +96,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           theme_id = ${theme}, ceremony_name = ${ceremonyName},
           ceremony_address = ${ceremonyAddress}, reception_name = ${receptionName},
           reception_address = ${receptionAddress}, map_url = ${mapUrl},
-          story = ${story}, updated_at = now()
+          story = ${story}, programme = ${JSON.stringify(programme)}::jsonb,\n          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${musicUrl}, updated_at = now()
       WHERE id = ${id}::uuid AND EXISTS (SELECT 1 FROM updated_couple)
       RETURNING id::text AS id, slug, status, updated_at AS "updatedAt"
     `;
