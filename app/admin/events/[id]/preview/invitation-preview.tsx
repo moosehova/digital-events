@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EventWorkspaceNav } from "@/components/admin/event-workspace-nav";
 import { InviteScreen } from "@/components/invite/invite-screen";
 import { themes, type Couple, type Theme } from "@/components/invite/themes";
 
@@ -85,17 +84,12 @@ export function InvitationPreview({ eventId }: { eventId: string }) {
   const gifts = event.giftDetails ?? {};
   return (
     <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
-      <header className="border-b border-[#eee7ee] bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <div><p className="text-sm font-bold tracking-wide">DIGITAL EVENTS</p><p className="text-xs text-[#988898]">Invitation preview</p></div>
-        <Link href={`/admin/events/${eventId}/invitation`} className="rounded-xl bg-[#512653] px-4 py-2 text-sm font-semibold text-white">← Edit invitation</Link>
-      </div></header>
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <EventWorkspaceNav eventId={eventId} active="preview" />
-        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">STEP 03 · REVIEW</p><h1 className="mt-2 text-3xl font-semibold">{event.title || `${event.partnerOne} & ${event.partnerTwo}`}</h1><p className="mt-2 text-sm text-[#887a88]">Review the saved invitation before publishing.</p></div>
+      <div className="mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-9">
+        <div className="mb-7 flex flex-col gap-4 rounded-3xl border border-[#eadfea] bg-white p-5 shadow-[0_4px_20px_rgba(45,20,49,0.035)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#956d97]">Invitation preview <span className="mx-1 text-[#d8cbd9]">/</span> Step 03</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">{event.title || `${event.partnerOne} & ${event.partnerTwo}`}</h1><p className="mt-1.5 text-sm text-[#887a88]">Review the saved invitation before publishing.</p></div>
           <div className="flex flex-wrap items-center gap-2">
             {event.status === "published" ? <a href={"/i/" + event.slug} target="_blank" rel="noreferrer" className="rounded-xl bg-[#512653] px-4 py-2 text-sm font-semibold text-white">Open public invitation ↗</a> : <button type="button" onClick={publishInvitation} disabled={publishing} className="rounded-xl bg-[#512653] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{publishing ? "Publishing…" : "Publish invitation"}</button>}
-            <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">{event.status === "published" ? "Published · Public" : "Draft · Private"}</span>
+            <span className={`w-fit rounded-full px-3 py-1.5 text-xs font-semibold ${event.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{event.status === "published" ? "Published · Public" : "Draft · Private"}</span>
           </div>
         </div>
         {publishError && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{publishError}</p>}
