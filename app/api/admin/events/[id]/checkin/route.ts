@@ -114,7 +114,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
     if (action === "scan") {
       const token = typeof body.token === "string" ? body.token.trim() : "";
-      if (!/^[a-f0-9]{72}$/.test(token)) return NextResponse.json({ error: "That QR code isn't recognised." }, { status: 400 });
+      if (!/^[a-f0-9]{32,128}$/.test(token)) return NextResponse.json({ error: "That QR code isn't recognised." }, { status: 400 });
       const guest = await sql`SELECT id::text AS id FROM invitation_guests WHERE checkin_token = ${token} AND invitation_id = ${id}::uuid AND archived_at IS NULL`;
       if (!guest.length) return NextResponse.json({ error: "That QR code doesn't match a guest on this event." }, { status: 404 });
       const result = await performCheckIn(sql, id, guest[0].id, admin.email);
