@@ -13,7 +13,7 @@ function requiredEnv(name: string): string {
 export function createAuth() {
   const databaseUrl = requiredEnv("DATABASE_URL");
   const secret = requiredEnv("BETTER_AUTH_SECRET");
-  const baseURL = process.env.BETTER_AUTH_URL || "https://digitalevents.pwhost.cc";
+  const baseURL = process.env.BETTER_AUTH_URL || "https://digital-events.moosehova.workers.dev";
   const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || baseURL)
     .split(",")
