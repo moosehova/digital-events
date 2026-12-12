@@ -16,6 +16,13 @@ async function requireAdmin() {
   return session;
 }
 
+function toStoredEventDate(value: string) {
+  const hasOffset = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(value);
+  const normalized = hasOffset ? value : `${value}+02:00`;
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -66,7 +73,7 @@ export async function POST(request: Request) {
     const ceremonyName = typeof body.ceremonyName === "string" ? body.ceremonyName.trim() : null;
     const ceremonyAddress = typeof body.ceremonyAddress === "string" ? body.ceremonyAddress.trim() : null;
 
-    if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || Number.isNaN(Date.parse(eventDate))) {
+    if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || !toStoredEventDate(eventDate)) {
       return NextResponse.json({ error: "Enter both partner names, a valid contact email and a valid wedding date." }, { status: 400 });
     }
     if (!allowedThemes.has(theme)) return NextResponse.json({ error: "Choose a valid invitation theme." }, { status: 400 });
@@ -89,7 +96,7 @@ export async function POST(request: Request) {
         event_date, timezone, ceremony_name, ceremony_address, status
       )
       SELECT id, ${slug}, ${theme}, ${title || null}, ${partnerOne}, ${partnerTwo},
-        ${new Date(eventDate).toISOString()}, 'Africa/Lusaka',
+        ${toStoredEventDate(eventDate)}, 'Africa/Lusaka',
         ${ceremonyName}, ${ceremonyAddress}, 'draft'
       FROM new_couple
       RETURNING id::text AS id, slug, title, partner_one AS "partnerOne",
