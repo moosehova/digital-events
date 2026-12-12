@@ -27,7 +27,8 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       INNER JOIN invitation_guests g ON g.invitation_id = i.id
       WHERE i.slug = ${slug} AND i.status = 'published'
         AND g.invite_code = ${invitationCode}
-        AND (${response} = 'declined' OR ${guestCount} <= g.max_guests)
+        AND g.archived_at IS NULL
+        AND (${response} = 'declined' OR (${guestCount} >= 1 AND ${guestCount} <= g.max_guests))
       ON CONFLICT (guest_id) WHERE guest_id IS NOT NULL
       DO UPDATE SET guest_name = EXCLUDED.guest_name,
         response = EXCLUDED.response, guest_count = EXCLUDED.guest_count,
