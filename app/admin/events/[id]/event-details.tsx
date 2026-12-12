@@ -30,7 +30,26 @@ function localDateTime(value: string) {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
-const field = "mt-2 w-full rounded-xl border border-[#e8dfe8] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#956d97] focus:ring-2 focus:ring-[#f3eaf3]";
+function displayDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date not set";
+  return new Intl.DateTimeFormat("en-ZM", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+    timeZone: "Africa/Lusaka",
+  }).format(date);
+}
+
+function displayTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-ZM", {
+    hour: "numeric", minute: "2-digit", timeZone: "Africa/Lusaka",
+  }).format(date);
+}
+
+const field = "mt-2 w-full rounded-xl border border-[#e8dfe8] bg-white px-4 py-3 text-sm text-[#39203c] outline-none transition placeholder:text-[#b4a6b5] focus:border-[#956d97] focus:ring-2 focus:ring-[#f3eaf3]";
+const section = "rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-[0_2px_12px_rgba(45,20,49,0.025)] sm:p-7";
+const label = "block text-sm font-semibold text-[#59465b]";
 
 export function EventDetails({ eventId }: { eventId: string }) {
   const [event, setEvent] = useState<EventData | null>(null);
@@ -71,57 +90,110 @@ export function EventDetails({ eventId }: { eventId: string }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save changes.");
-      setNotice("Event details saved successfully.");
+      setNotice("Your event details have been saved.");
       await load();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save changes."); }
     finally { setSaving(false); }
   }
 
-  if (loading) return <main className="min-h-screen bg-[#f7f4f7] p-8 text-center text-sm text-[#887a88]">Loading event details…</main>;
-  if (!event) return <main className="min-h-screen bg-[#f7f4f7] p-8"><p className="text-red-700">{error || "Event not found."}</p><Link href="/admin/events" className="mt-4 inline-block text-sm font-semibold text-[#765179]">← Back to events</Link></main>;
+  if (loading) return <main className="min-h-screen bg-[#f8f6f8] p-8 text-center text-sm text-[#887a88]">Loading your event…</main>;
+  if (!event) return <main className="min-h-screen bg-[#f8f6f8] p-8"><p className="text-red-700">{error || "Event not found."}</p><Link href="/admin/events" className="mt-4 inline-block text-sm font-semibold text-[#765179]">← Back to events</Link></main>;
+
+  const statusStyle = event.status === "published" ? "bg-emerald-50 text-emerald-700" : event.status === "archived" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700";
+  const venueSummary = event.ceremonyName || event.receptionName || "Venue details to be added";
 
   return (
-    <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
-      <div className="mx-auto max-w-5xl px-5 py-9 sm:px-8">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">EVENT WORKSPACE · {event.status.toUpperCase()}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">{event.partnerOne} & {event.partnerTwo}</h1>
-            <p className="mt-2 text-sm text-[#887a88]">Invitation link slug: <span className="font-medium text-[#765179]">{event.slug}</span></p>
+    <main className="min-h-screen bg-[#f8f6f8] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
+      <div className="mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-9">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#956d97]">Your event</p>
+            <p className="mt-1 text-sm text-[#988898]">A single place to manage the celebration and its invitation.</p>
           </div>
-          <span className={`w-fit rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${event.status === "published" ? "bg-emerald-50 text-emerald-700" : event.status === "archived" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"}`}>{event.status}</span>
+          <Link href="/admin/events" className="rounded-xl border border-[#e8dfe8] bg-white px-4 py-2.5 text-sm font-semibold text-[#765179] transition hover:bg-[#fbf8fb]">← All events</Link>
+        </div>
+
+        <section className="mb-7 overflow-hidden rounded-3xl border border-[#eadfea] bg-white shadow-[0_8px_30px_rgba(45,20,49,0.045)]">
+          <div className="bg-gradient-to-r from-[#512653] to-[#68436a] px-6 py-7 text-white sm:px-8 sm:py-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em]">Event overview</span>
+                  <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize ${event.status === "published" ? "bg-emerald-100 text-emerald-800" : event.status === "archived" ? "bg-white/15 text-white" : "bg-amber-100 text-amber-800"}`}>{event.status}</span>
+                </div>
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{event.partnerOne} <span className="font-normal text-white/65">&</span> {event.partnerTwo}</h1>
+                <p className="mt-2 text-sm text-white/75">{displayDate(event.eventDate)}{displayTime(event.eventDate) ? ` · ${displayTime(event.eventDate)}` : ""}</p>
+              </div>
+              <Link href={`/admin/events/${eventId}/invitation`} className="inline-flex shrink-0 items-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#512653] shadow-sm transition hover:bg-[#f8f1f8]">Edit invitation <span className="ml-2" aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+          <div className="grid gap-0 divide-y divide-[#f0eaf0] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Wedding date</p><p className="mt-1.5 text-sm font-semibold text-[#39203c]">{displayDate(event.eventDate)}</p></div>
+            <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Celebration venue</p><p className="mt-1.5 text-sm font-semibold text-[#39203c]">{venueSummary}</p></div>
+            <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Invitation link</p><p className="mt-1.5 truncate text-sm font-semibold text-[#765179]">{event.slug}</p></div>
+          </div>
+        </section>
+
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <div><h2 className="text-xl font-semibold tracking-tight">Event details</h2><p className="mt-1 text-sm text-[#988898]">Keep the essential information accurate. You can refine the invitation design separately.</p></div>
         </div>
         {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
-        <form onSubmit={save} className="space-y-6">
-          <section className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="text-lg font-semibold">Couple details</h2><p className="mt-1 text-sm text-[#988898]">Contact information for this wedding.</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium">Partner one<input required className={field} value={form.partnerOne ?? ""} onChange={(e) => update("partnerOne", e.target.value)} /></label>
-              <label className="text-sm font-medium">Partner two<input required className={field} value={form.partnerTwo ?? ""} onChange={(e) => update("partnerTwo", e.target.value)} /></label>
-              <label className="text-sm font-medium">Contact email<input required type="email" className={field} value={form.email ?? ""} onChange={(e) => update("email", e.target.value)} /></label>
-              <label className="text-sm font-medium">Phone number<input className={field} value={form.phone ?? ""} onChange={(e) => update("phone", e.target.value)} placeholder="+260…" /></label>
+
+        <form onSubmit={save} className="space-y-5">
+          <section className={section}>
+            <div className="mb-5 flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4edf4] text-lg">♡</span>
+              <div><h3 className="font-semibold">The couple</h3><p className="mt-1 text-sm text-[#988898]">Names and the best way to reach them.</p></div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={label}>Partner one<input required className={field} value={form.partnerOne ?? ""} onChange={(e) => update("partnerOne", e.target.value)} /></label>
+              <label className={label}>Partner two<input required className={field} value={form.partnerTwo ?? ""} onChange={(e) => update("partnerTwo", e.target.value)} /></label>
+              <label className={label}>Contact email<input required type="email" className={field} value={form.email ?? ""} onChange={(e) => update("email", e.target.value)} /></label>
+              <label className={label}>Phone number<input className={field} value={form.phone ?? ""} onChange={(e) => update("phone", e.target.value)} placeholder="+260…" /></label>
             </div>
           </section>
-          <section className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="text-lg font-semibold">Wedding details</h2><p className="mt-1 text-sm text-[#988898]">Date, invitation styling and venue information.</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium">Wedding date and time<input required type="datetime-local" className={field} value={form.eventDate ?? ""} onChange={(e) => update("eventDate", e.target.value)} /></label>
-              <label className="text-sm font-medium">Invitation theme<select className={field} value={form.theme ?? "ivory"} onChange={(e) => update("theme", e.target.value)}>{themes.map((theme) => <option key={theme.id} value={theme.id}>{theme.label}</option>)}</select></label>
-              <label className="text-sm font-medium sm:col-span-2">Event title<input className={field} value={form.title ?? ""} onChange={(e) => update("title", e.target.value)} placeholder="The wedding celebration of…" /></label>
-              <label className="text-sm font-medium">Ceremony venue<input className={field} value={form.ceremonyName ?? ""} onChange={(e) => update("ceremonyName", e.target.value)} /></label>
-              <label className="text-sm font-medium">Ceremony address<input className={field} value={form.ceremonyAddress ?? ""} onChange={(e) => update("ceremonyAddress", e.target.value)} /></label>
-              <label className="text-sm font-medium">Reception venue<input className={field} value={form.receptionName ?? ""} onChange={(e) => update("receptionName", e.target.value)} /></label>
-              <label className="text-sm font-medium">Reception address<input className={field} value={form.receptionAddress ?? ""} onChange={(e) => update("receptionAddress", e.target.value)} /></label>
-              <label className="text-sm font-medium sm:col-span-2">Google Maps link<input type="url" className={field} value={form.mapUrl ?? ""} onChange={(e) => update("mapUrl", e.target.value)} placeholder="https://maps.google.com/…" /></label>
-              <label className="text-sm font-medium sm:col-span-2">Couple's story<textarea rows={5} className={field} value={form.story ?? ""} onChange={(e) => update("story", e.target.value)} placeholder="Share their story for the invitation…" /></label>
+
+          <section className={section}>
+            <div className="mb-5 flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4edf4] text-lg">◷</span>
+              <div><h3 className="font-semibold">Date & celebration</h3><p className="mt-1 text-sm text-[#988898]">When the celebration takes place and how the invitation is titled.</p></div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={label}>Wedding date and time<input required type="datetime-local" className={field} value={form.eventDate ?? ""} onChange={(e) => update("eventDate", e.target.value)} /></label>
+              <label className={label}>Invitation theme<select className={field} value={form.theme ?? "ivory"} onChange={(e) => update("theme", e.target.value)}>{themes.map((theme) => <option key={theme.id} value={theme.id}>{theme.label}</option>)}</select></label>
+              <label className={`${label} sm:col-span-2`}>Event title<input className={field} value={form.title ?? ""} onChange={(e) => update("title", e.target.value)} placeholder="The wedding celebration of…" /></label>
             </div>
           </section>
-          <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
-            <p className="text-xs text-[#988898]">Changes save to the existing couple and invitation records. No duplicate event is created.</p>
-            <button disabled={saving} className="rounded-xl bg-[#512653] px-6 py-3 text-sm font-semibold text-white shadow-sm disabled:opacity-60">{saving ? "Saving changes…" : "Save event changes"}</button>
+
+          <section className={section}>
+            <div className="mb-5 flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4edf4] text-lg">⌖</span>
+              <div><h3 className="font-semibold">Places & directions</h3><p className="mt-1 text-sm text-[#988898]">Add ceremony and reception details so guests know where to go.</p></div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={label}>Ceremony venue<input className={field} value={form.ceremonyName ?? ""} onChange={(e) => update("ceremonyName", e.target.value)} placeholder="Venue name" /></label>
+              <label className={label}>Ceremony address<input className={field} value={form.ceremonyAddress ?? ""} onChange={(e) => update("ceremonyAddress", e.target.value)} placeholder="Street, area, town" /></label>
+              <label className={label}>Reception venue<input className={field} value={form.receptionName ?? ""} onChange={(e) => update("receptionName", e.target.value)} placeholder="Venue name" /></label>
+              <label className={label}>Reception address<input className={field} value={form.receptionAddress ?? ""} onChange={(e) => update("receptionAddress", e.target.value)} placeholder="Street, area, town" /></label>
+              <label className={`${label} sm:col-span-2`}>Google Maps link<input type="url" className={field} value={form.mapUrl ?? ""} onChange={(e) => update("mapUrl", e.target.value)} placeholder="https://maps.google.com/…" /></label>
+            </div>
+          </section>
+
+          <section className={section}>
+            <div className="mb-5 flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4edf4] text-lg">✎</span>
+              <div><h3 className="font-semibold">Their story</h3><p className="mt-1 text-sm text-[#988898]">A personal note that gives the invitation its warmth.</p></div>
+            </div>
+            <label className={label}>Couple's story<textarea rows={5} className={field} value={form.story ?? ""} onChange={(e) => update("story", e.target.value)} placeholder="Share a little about their journey together…" /></label>
+          </section>
+
+          <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-[#eadfea] bg-white/95 p-3 shadow-[0_8px_30px_rgba(45,20,49,0.10)] backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <p className="px-1 text-xs text-[#988898]">Your changes update this event and its invitation record.</p>
+            <button disabled={saving} className="rounded-xl bg-[#512653] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f1c42] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save event details"}</button>
           </div>
         </form>
-        <div className="mt-6 text-xs text-[#aa9daa]">Created {new Date(event.createdAt).toLocaleString()} · Last updated {new Date(event.updatedAt).toLocaleString()}</div>
+        <p className="mt-5 text-center text-[11px] text-[#b0a3b1]">Created {new Date(event.createdAt).toLocaleDateString("en-ZM")} · Last updated {new Date(event.updatedAt).toLocaleDateString("en-ZM")}</p>
       </div>
     </main>
   );
