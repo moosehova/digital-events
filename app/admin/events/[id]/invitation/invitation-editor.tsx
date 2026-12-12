@@ -180,7 +180,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
           </form>
           <aside id="live-preview" className="xl:sticky xl:top-5 scroll-mt-6">
             <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">LIVE PREVIEW</p><p className="mt-1 text-sm font-semibold">{selectedTheme.name}</p></div><button type="button" onClick={() => setPreview((v) => !v)} className="rounded-lg border border-[#e8dfe8] bg-white px-3 py-2 text-xs font-semibold text-[#765179]">{preview ? "Hide preview" : "Show preview"}</button></div>
-            {preview && <div className="mx-auto max-h-[720px] max-w-[390px] overflow-y-auto overflow-x-hidden rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl"><ScaledPreview t={selectedTheme} c={couple} /></div>}
+            {preview && <div className="mx-auto max-h-[720px] max-w-[390px] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><ScaledPreview t={selectedTheme} c={couple} /></div>}
             <p className="mt-3 text-center text-xs leading-5 text-[#988898]">Preview uses the existing invitation design. RSVP is disabled here. Save keeps this invitation private as a draft.</p>
           </aside>
         </div>
