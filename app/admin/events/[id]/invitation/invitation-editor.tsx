@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EventWorkspaceNav } from "@/components/admin/event-workspace-nav";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { InviteScreen } from "@/components/invite/invite-screen";
 import { themes, type Couple } from "@/components/invite/themes";
@@ -100,7 +101,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
         <div><p className="text-sm font-bold tracking-wide">DIGITAL EVENTS</p><p className="text-xs text-[#988898]">Invitation editor</p></div>
         <Link href={`/admin/events/${eventId}`} className="rounded-xl border border-[#eadfea] px-4 py-2 text-sm font-semibold text-[#765179]">← Event details</Link>
       </div></header>
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">\n        <EventWorkspaceNav eventId={eventId} active="invitation" />
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">INVITATION STUDIO · DRAFT</p><h1 className="mt-2 text-3xl font-semibold">Create their invitation</h1><p className="mt-2 text-sm text-[#887a88]">{event.partnerOne} & {event.partnerTwo}</p></div>
           <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">Not published</span>
@@ -148,7 +149,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
             </section>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><Link href={`/admin/events/${eventId}`} className="rounded-xl border border-[#e8dfe8] px-5 py-3 text-center text-sm font-semibold text-[#765179]">Back to event</Link><button disabled={saving} className="rounded-xl bg-[#512653] px-6 py-3 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Saving…" : "Save invitation draft"}</button></div>
           </form>
-          <aside className="xl:sticky xl:top-5">
+          <aside id="live-preview" className="xl:sticky xl:top-5 scroll-mt-6">
             <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">LIVE PREVIEW</p><p className="mt-1 text-sm font-semibold">{selectedTheme.name}</p></div><button type="button" onClick={() => setPreview((v) => !v)} className="rounded-lg border border-[#e8dfe8] bg-white px-3 py-2 text-xs font-semibold text-[#765179]">{preview ? "Hide preview" : "Show preview"}</button></div>
             {preview && <div className="mx-auto max-h-[780px] max-w-[390px] overflow-y-auto rounded-[34px] border-[8px] border-[#241b25] bg-white shadow-xl"><div className="w-[360px] origin-top-left" style={{ transform: "scale(.94)", marginBottom: "-4%" }}><InviteScreen t={selectedTheme} c={couple} interactive={false} /></div></div>}
             <p className="mt-3 text-center text-xs leading-5 text-[#988898]">Preview uses the existing invitation design. RSVP is disabled here. Save keeps this invitation private as a draft.</p>
