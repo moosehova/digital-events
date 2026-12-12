@@ -6,6 +6,8 @@ export type Theme = {
   id: DecorKind;
   name: string;
   tagline: string;
+  occasion: string;
+  signature: string;
   display: string; // font-family for names and headings
   italic?: boolean;
   script?: boolean; // names set in a script face
@@ -36,6 +38,7 @@ const CORMORANT = "'Cormorant Garamond',Georgia,serif";
 export const themes: Theme[] = [
   {
     id: "royal", name: "Royal Plum", tagline: "Deep plum, gold light, timeless glamour",
+    occasion: "Black-tie celebrations", signature: "Gold-foil names · velvet plum · sculpted arch",
     display: CORMORANT, italic: true,
     bg: "radial-gradient(120% 55% at 50% 0%,#7a3480 0%,#4a1a50 45%,#2a0d2e 100%)",
     text: "#f7ecdf", muted: "rgba(247,236,223,.68)", accent: "#d9b56e", onAccent: "#2a0d2e",
@@ -45,6 +48,7 @@ export const themes: Theme[] = [
   },
   {
     id: "ivory", name: "Classic Ivory", tagline: "Soft champagne, quiet and elegant",
+    occasion: "Traditional & church weddings", signature: "Champagne tones · editorial serif · soft arch",
     display: "'Playfair Display',Georgia,serif", italic: true,
     bg: "radial-gradient(120% 65% at 50% 0%,#fffdf8,#f6ece0 60%,#eee0cf)",
     text: "#4a2a4e", muted: "#9a8178", accent: "#a88458", onAccent: "#fff",
@@ -54,6 +58,7 @@ export const themes: Theme[] = [
   },
   {
     id: "emerald", name: "Emerald Night", tagline: "Art deco lines on rich emerald",
+    occasion: "Evening & formal receptions", signature: "Art-deco typography · antique gold · deep emerald",
     display: "'Cinzel',Georgia,serif", caps: true,
     bg: "radial-gradient(120% 55% at 50% 0%,#1d5e50,#0d362e 50%,#061c18)",
     text: "#f4e7c8", muted: "rgba(244,231,200,.68)", accent: "#cfae6c", onAccent: "#061c18",
@@ -63,6 +68,7 @@ export const themes: Theme[] = [
   },
   {
     id: "chitenge", name: "Chitenge Bold", tagline: "Proudly Zambian colour and pattern",
+    occasion: "Traditional & contemporary Zambian weddings", signature: "Geometric textile accents · copper · ceremonial colour",
     display: "'DM Serif Display',Georgia,serif",
     bg: "linear-gradient(180deg,#fff8ee,#fff1df)",
     text: "#1d1d1d", muted: "#6b5a4a", accent: "#e25d24", onAccent: "#fff",
@@ -72,6 +78,7 @@ export const themes: Theme[] = [
   },
   {
     id: "blush", name: "Blush Romance", tagline: "Soft pinks and drifting petals",
+    occasion: "Garden & romantic weddings", signature: "Expressive script · petal details · soft blush",
     display: "'Great Vibes',cursive", script: true,
     bg: "radial-gradient(120% 65% at 50% 0%,#fff4f6,#fbdee6 55%,#f3c4d0)",
     text: "#7a2c4a", muted: "#b06a83", accent: "#c75a7e", onAccent: "#fff",
@@ -81,6 +88,7 @@ export const themes: Theme[] = [
   },
   {
     id: "sage", name: "Garden Sage", tagline: "Fresh greenery for garden weddings",
+    occasion: "Outdoor & intimate celebrations", signature: "Botanical detailing · natural greens · airy layout",
     display: CORMORANT, italic: true,
     bg: "radial-gradient(120% 65% at 50% 0%,#f8fbf4,#e4ecdc 60%,#d2dfc7)",
     text: "#2f4a28", muted: "#6f8a63", accent: "#5f7d52", onAccent: "#fff",
