@@ -29,11 +29,17 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     const sql = database();
     const rows = await sql`
-      UPDATE invitation_guests SET full_name = ${fullName}, email = ${email}, phone = ${phone}, max_guests = ${maxGuests}
-      WHERE id = ${guestId}::uuid AND invitation_id = ${id}::uuid
-      RETURNING id::text AS id, full_name AS "fullName", email, phone, invite_code AS "inviteCode", max_guests AS "maxGuests"
+      UPDATE invitation_guests g
+      SET full_name = ${fullName}, email = ${email}, phone = ${phone}, max_guests = ${maxGuests}
+      WHERE g.id = ${guestId}::uuid AND g.invitation_id = ${id}::uuid AND g.archived_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM rsvps r WHERE r.guest_id = g.id AND r.response = 'accepted' AND r.guest_count > ${maxGuests})
+      RETURNING g.id::text AS id, g.full_name AS "fullName", g.email, g.phone, g.invite_code AS "inviteCode", g.max_guests AS "maxGuests"
     `;
-    if (!rows.length) return NextResponse.json({ error: "Guest not found." }, { status: 404 });
+    if (!rows.length) {
+      const existing = await sql`SELECT id FROM invitation_guests WHERE id = ${guestId}::uuid AND invitation_id = ${id}::uuid AND archived_at IS NULL`;
+      if (!existing.length) return NextResponse.json({ error: "Guest not found." }, { status: 404 });
+      return NextResponse.json({ error: "The allowance cannot be lower than the number of guests already confirmed. Update the RSVP first." }, { status: 409 });
+    }
     return NextResponse.json({ guest: rows[0] });
   } catch (error) {
     console.error("Guest invitation update failed:", error);
@@ -46,9 +52,9 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
     if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id, guestId } = await context.params;
     const sql = database();
-    const rows = await sql`DELETE FROM invitation_guests WHERE id = ${guestId}::uuid AND invitation_id = ${id}::uuid RETURNING id`;
+    const rows = await sql`UPDATE invitation_guests SET archived_at = now() WHERE id = ${guestId}::uuid AND invitation_id = ${id}::uuid AND archived_at IS NULL RETURNING id`;
     if (!rows.length) return NextResponse.json({ error: "Guest not found." }, { status: 404 });
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, archived: true });
   } catch (error) {
     console.error("Guest invitation delete failed:", error);
     return NextResponse.json({ error: "Could not remove this guest." }, { status: 500 });
