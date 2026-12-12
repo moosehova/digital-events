@@ -41,7 +41,7 @@ type EventData = {
   eventDate: string; theme: string; status: string; ceremonyName: string | null;
   ceremonyAddress: string | null; receptionName: string | null; receptionAddress: string | null; email: string; phone: string | null;
   mapUrl: string | null; story: string | null; programme: ProgrammeItem[] | null;
-  giftDetails: GiftDetails | null; musicUrl: string | null;
+  giftDetails: GiftDetails | null; musicUrl: string | null; allowPriceSelection: boolean;
 };
 
 const input = "mt-2 w-full rounded-xl border border-[#e8dfe8] bg-white px-4 py-3 text-sm outline-none focus:border-[#956d97] focus:ring-2 focus:ring-[#f3eaf3]";
@@ -60,6 +60,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
   const [form, setForm] = useState({ title: "", story: "", musicUrl: "", ceremonyName: "", ceremonyAddress: "", receptionName: "", receptionAddress: "", mapUrl: "", eventDate: "", theme: "ivory" });
   const [programme, setProgramme] = useState<ProgrammeItem[]>([]);
   const [gifts, setGifts] = useState<GiftDetails>({});
+  const [allowPriceSelection, setAllowPriceSelection] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -82,6 +83,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
       });
       setProgramme(Array.isArray(item.programme) ? item.programme : []);
       setGifts(item.giftDetails ?? {});
+      setAllowPriceSelection(Boolean(item.allowPriceSelection));
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load invitation."); }
     finally { setLoading(false); }
   }, [eventId]);
@@ -109,7 +111,7 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
           partnerOne: event?.partnerOne, partnerTwo: event?.partnerTwo,
           email: event?.email, phone: event?.phone,
           ...form, programme: programme.filter((item) => item.title.trim()),
-          giftDetails: gifts,
+          giftDetails: gifts, allowPriceSelection,
         }),
       });
       const data = await response.json();
@@ -157,6 +159,13 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
                 <label className="text-sm font-medium">Reception address<input className={input} value={form.receptionAddress} onChange={(e) => setField("receptionAddress", e.target.value)} /></label>
                 <label className="text-sm font-medium sm:col-span-2">Map link<input type="url" className={input} value={form.mapUrl} onChange={(e) => setField("mapUrl", e.target.value)} placeholder="https://maps.google.com/…" /></label>
               </div>
+            </section>
+            <section className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm sm:p-7">
+              <div className="flex items-start justify-between gap-4">
+                <div><h2 className="text-lg font-semibold">Guest price selection</h2><p className="mt-1 text-sm text-[#988898]">Let invited guests choose an event price when they RSVP. Manage available prices in Guests → Guest pricing & payments.</p></div>
+                <label className="flex shrink-0 items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={allowPriceSelection} onChange={(e) => setAllowPriceSelection(e.target.checked)} className="h-5 w-5 accent-[#512653]" /> Enable</label>
+              </div>
+              <p className="mt-3 text-xs text-[#988898]">Turn this off for a simple RSVP without price selection. Existing prices and payment records are kept.</p>
             </section>
             <section className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm sm:p-7">
               <h2 className="text-lg font-semibold">Gift information</h2><p className="mt-1 text-sm text-[#988898]">Optional details for guests who ask how to send a gift.</p>
