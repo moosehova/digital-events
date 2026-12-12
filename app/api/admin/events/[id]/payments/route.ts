@@ -45,10 +45,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       WHERE a.invitation_id = ${id}::uuid ORDER BY p.received_at DESC
     `;
     const totals = await sql`
-      SELECT COALESCE(SUM(p.amount_zmw) FILTER (WHERE p.status = 'confirmed'), 0)::text AS "collectedZmw",
-        COALESCE(SUM(a.amount_due_zmw), 0)::text AS "expectedZmw"
-      FROM guest_payment_accounts a LEFT JOIN guest_payment_records p ON p.account_id = a.id
-      WHERE a.invitation_id = ${id}::uuid
+      SELECT
+        (SELECT COALESCE(SUM(amount_due_zmw), 0) FROM guest_payment_accounts WHERE invitation_id = ${id}::uuid)::text AS "expectedZmw",
+        (SELECT COALESCE(SUM(p.amount_zmw), 0) FROM guest_payment_records p JOIN guest_payment_accounts a ON a.id = p.account_id WHERE a.invitation_id = ${id}::uuid AND p.status = 'confirmed')::text AS "collectedZmw"
     `;
     return NextResponse.json({ accounts: rows, history, totals: totals[0] });
   } catch (error) {
@@ -66,6 +65,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const { id } = await context.params;
     const body = await request.json() as Record<string, unknown>;
     const guestId = typeof body.guestId === "string" ? body.guestId : "";
+    if (body.action === "assign") {
+      const pricingOptionId = typeof body.pricingOptionId === "string" ? body.pricingOptionId : "";
+      const sql = database();
+      const assigned = await sql`
+        INSERT INTO guest_payment_accounts (invitation_id, guest_id, pricing_option_id, guest_name, amount_due_zmw)
+        SELECT g.invitation_id, g.id, p.id, g.full_name, p.amount_zmw
+        FROM invitation_guests g JOIN event_pricing_options p ON p.id = ${pricingOptionId}::uuid AND p.invitation_id = g.invitation_id AND p.is_active = true
+        WHERE g.id = ${guestId}::uuid AND g.invitation_id = ${id}::uuid AND g.archived_at IS NULL
+        ON CONFLICT (invitation_id, guest_id) DO UPDATE SET pricing_option_id = EXCLUDED.pricing_option_id, amount_due_zmw = EXCLUDED.amount_due_zmw, guest_name = EXCLUDED.guest_name, updated_at = now()
+        RETURNING id::text AS "accountId"
+      `;
+      if (!assigned.length) return NextResponse.json({ error: "Choose a valid active price and guest for this event." }, { status: 400 });
+      return NextResponse.json({ account: assigned[0] });
+    }
     const amount = typeof body.amountZmw === "string" || typeof body.amountZmw === "number" ? String(body.amountZmw) : "";
     const method = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
     const reference = typeof body.transactionReference === "string" ? body.transactionReference.trim().slice(0, 120) : null;
