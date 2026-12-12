@@ -67,10 +67,11 @@ const Kicker = ({ children }: { children: ReactNode }) => (
   <p className="text-center text-[9.5px] font-semibold uppercase tracking-[0.32em] text-[var(--mu)]">{children}</p>
 );
 
-function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestName, maxGuests = 1 }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number }) {
+function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestName, maxGuests = 1, allowPriceSelection = false, pricingOptions = [] }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number; allowPriceSelection?: boolean; pricingOptions?: { id: string; name: string; amountZmw: string }[] }) {
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
   const [name, setName] = useState(invitedGuestName ?? "");
   const [guests, setGuests] = useState(1);
+  const [selectedPriceId, setSelectedPriceId] = useState("");
   const [err, setErr] = useState(false);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
@@ -97,14 +98,14 @@ function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestN
       onSubmit={async (e) => {
         e.preventDefault();
         if (!interactive) return;
-        if (!ans || (invitationSlug && !invitationCode) || (!invitationSlug && !name.trim())) { setErr(true); return; }
+        if (!ans || (invitationSlug && !invitationCode) || (!invitationSlug && !name.trim()) || (allowPriceSelection && ans === "yes" && !selectedPriceId)) { setErr(true); return; }
         setErr(false);
         if (invitationSlug) {
           setSending(true);
           try {
             const response = await fetch("/api/public/invitations/" + encodeURIComponent(invitationSlug) + "/rsvp", {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ invitationCode, response: ans === "yes" ? "accepted" : "declined", guestCount: ans === "no" ? 0 : guests }),
+              body: JSON.stringify({ invitationCode, response: ans === "yes" ? "accepted" : "declined", guestCount: ans === "no" ? 0 : guests, pricingOptionId: ans === "no" ? null : selectedPriceId }),
             });
             if (!response.ok) throw new Error("RSVP failed");
             setDone(true);
@@ -124,6 +125,15 @@ function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestN
           : <p className="rounded-2xl bg-[var(--pn)] px-4 py-3 text-center text-[12px] leading-relaxed text-[var(--mu)] ring-1 ring-[var(--ln)]">This is a general invitation preview. Please use the personal invitation link sent to you to submit your RSVP.</p>
       ) : (
         <input tabIndex={interactive ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" aria-label="Your full name" className="h-12 w-full rounded-2xl bg-[var(--pn)] px-4 text-[16px] outline-none ring-1 ring-[var(--ln)] placeholder:text-[var(--mu)] focus:ring-2 focus:ring-[var(--ac)]" />
+      )}
+      {allowPriceSelection && ans !== "no" && (!invitationSlug || invitationCode) && (
+        <label className="block text-left text-[12px] font-medium">
+          Select your attendance option
+          <select value={selectedPriceId} onChange={(e) => setSelectedPriceId(e.target.value)} className="mt-2 h-12 w-full rounded-2xl bg-[var(--pn)] px-4 text-[14px] outline-none ring-1 ring-[var(--ln)] focus:ring-2 focus:ring-[var(--ac)]">
+            <option value="">Choose an option</option>
+            {pricingOptions.map((option) => <option key={option.id} value={option.id}>{option.name} · K{Number(option.amountZmw).toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</option>)}
+          </select>
+        </label>
       )}
       {ans !== "no" && (!invitationSlug || invitationCode) && (
         <div className="flex h-12 items-center justify-between rounded-2xl bg-[var(--pn)] px-4 ring-1 ring-[var(--ln)]">
@@ -145,7 +155,7 @@ type ProgrammeItem = { time: string; title: string; description?: string };
 type GiftDetails = { message?: string; accountName?: string; accountNumber?: string; bankName?: string; mobileMoney?: string };
 type InvitationContent = { title?: string | null; story?: string | null; programme?: ProgrammeItem[] | null; giftDetails?: GiftDetails | null; musicUrl?: string | null; mapUrl?: string | null; ceremonyAddress?: string | null; receptionAddress?: string | null };
 
-export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug, invitationCode, invitedGuestName, maxGuests }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number }) {
+export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug, invitationCode, invitedGuestName, maxGuests, allowPriceSelection, pricingOptions }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number; allowPriceSelection?: boolean; pricingOptions?: { id: string; name: string; amountZmw: string }[] }) {
   const src = photo ?? asset(c.photo ?? "/couple.webp");
   const root = useRef<HTMLDivElement>(null);
   const left = useCountdown(c.date);
@@ -318,7 +328,7 @@ export function InviteScreen({ t, c, interactive = false, photo, content, invita
       <section className={`${sec} pb-14`} data-r>
         <Heading t={t}>Will you join us?</Heading>
         <Rule />
-        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} invitationCode={invitationCode} invitedGuestName={invitedGuestName} maxGuests={maxGuests} />
+        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} invitationCode={invitationCode} invitedGuestName={invitedGuestName} maxGuests={maxGuests} allowPriceSelection={allowPriceSelection} pricingOptions={pricingOptions} />
       </section>
 
       <footer className="relative px-7 pb-24 pt-4 text-center">
