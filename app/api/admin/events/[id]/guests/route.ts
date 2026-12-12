@@ -35,7 +35,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         r.submitted_at AS "respondedAt"
       FROM invitation_guests g
       LEFT JOIN rsvps r ON r.guest_id = g.id
-      WHERE g.invitation_id = ${id}::uuid
+      WHERE g.invitation_id = ${id}::uuid AND g.archived_at IS NULL
       ORDER BY g.created_at DESC
     `;
     const counts = guests.reduce((acc, guest) => {
