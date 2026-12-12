@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  return !!session && (session.user as typeof session.user & { role?: string }).role === "admin";
-}
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -18,8 +13,8 @@ function database() {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const rows = await sql`
       SELECT a.id::text AS "accountId", a.guest_id::text AS "guestId",
@@ -59,11 +54,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const session = await createAuth().api.getSession({ headers: await headers() });
-    if (!session || (session.user as typeof session.user & { role?: string }).role !== "admin") {
-      return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
-    }
     const { id } = await context.params;
+    const access = await requireEventAccess(id);
+    if (!access) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     const guestId = typeof body.guestId === "string" ? body.guestId : "";
     if (body.action === "assign") {
@@ -100,7 +93,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ error: "Choose a guest, enter a positive amount and select a valid payment method." }, { status: 400 });
     }
     const sql = database();
-    const userEmail = session.user.email;
+    const userEmail = access.email;
     const guest = await sql`
       SELECT id FROM invitation_guests WHERE id = ${guestId}::uuid AND invitation_id = ${id}::uuid AND archived_at IS NULL
     `;

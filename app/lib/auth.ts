@@ -54,7 +54,32 @@ export function createAuth() {
     },
     emailAndPassword: {
       enabled: true,
-      requireEmailVerification: false,
+      requireEmailVerification: true,
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        const apiKey = process.env.RESEND_API_KEY;
+        const from = process.env.CONTACT_FROM_EMAIL;
+        if (!apiKey || !from) {
+          console.error("Verification email is not configured. Set RESEND_API_KEY and CONTACT_FROM_EMAIL.");
+          return;
+        }
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from,
+            to: [user.email],
+            subject: "Verify your Digital Events account",
+            html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#2d1431"><h2 style="color:#5b2160">Confirm your email</h2><p>Click the button below to verify your email and sign in to Digital Events.</p><p style="margin:28px 0"><a href="${url}" style="background:#512653;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">Verify my email</a></p><p style="color:#8e7a80;font-size:13px">If the button doesn't work, copy and paste this link: ${url}</p></div>`,
+          }),
+        });
+        if (!response.ok) {
+          console.error("Verification email send failed:", response.status, await response.text());
+        }
+      },
     },
     advanced: {
       ipAddress: {

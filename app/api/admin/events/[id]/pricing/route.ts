@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  return !!session && (session.user as typeof session.user & { role?: string }).role === "admin";
-}
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -18,8 +13,8 @@ function database() {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const rows = await sql`
       SELECT id::text AS id, name, amount_zmw::text AS "amountZmw", is_active AS "isActive",
@@ -36,8 +31,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
     const amount = typeof body.amountZmw === "string" || typeof body.amountZmw === "number" ? String(body.amountZmw) : "";

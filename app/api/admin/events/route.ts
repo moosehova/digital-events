@@ -1,20 +1,11 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireSession } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const allowedThemes = new Set(["royal", "ivory", "emerald", "chitenge", "blush", "sage"]);
-
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  if (!session) return null;
-  const role = (session.user as typeof session.user & { role?: string }).role;
-  if (role !== "admin") return null;
-  return session;
-}
 
 function toStoredEventDate(value: string) {
   const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
@@ -31,27 +22,49 @@ function database() {
 
 export async function GET() {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    const access = await requireSession();
+    if (!access) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
-    const rows = await sql`
-      SELECT
-        i.id::text AS id,
-        i.slug,
-        i.title,
-        i.partner_one AS "partnerOne",
-        i.partner_two AS "partnerTwo",
-        i.event_date AS "eventDate",
-        i.theme_id AS theme,
-        i.status,
-        i.ceremony_name AS "ceremonyName",
-        c.display_name AS "coupleName",
-        c.email AS "contactEmail",
-        c.phone AS "contactPhone",
-        i.created_at AS "createdAt"
-      FROM invitations i
-      INNER JOIN couples c ON c.id = i.couple_id
-      ORDER BY i.event_date ASC
-    `;
+    const rows = access.role === "admin"
+      ? await sql`
+        SELECT
+          i.id::text AS id,
+          i.slug,
+          i.title,
+          i.partner_one AS "partnerOne",
+          i.partner_two AS "partnerTwo",
+          i.event_date AS "eventDate",
+          i.theme_id AS theme,
+          i.status,
+          i.ceremony_name AS "ceremonyName",
+          c.display_name AS "coupleName",
+          c.email AS "contactEmail",
+          c.phone AS "contactPhone",
+          i.created_at AS "createdAt"
+        FROM invitations i
+        INNER JOIN couples c ON c.id = i.couple_id
+        ORDER BY i.event_date ASC
+      `
+      : await sql`
+        SELECT
+          i.id::text AS id,
+          i.slug,
+          i.title,
+          i.partner_one AS "partnerOne",
+          i.partner_two AS "partnerTwo",
+          i.event_date AS "eventDate",
+          i.theme_id AS theme,
+          i.status,
+          i.ceremony_name AS "ceremonyName",
+          c.display_name AS "coupleName",
+          c.email AS "contactEmail",
+          c.phone AS "contactPhone",
+          i.created_at AS "createdAt"
+        FROM invitations i
+        INNER JOIN couples c ON c.id = i.couple_id
+        WHERE i.couple_id = ANY(${access.coupleIds}::uuid[])
+        ORDER BY i.event_date ASC
+      `;
     return NextResponse.json({ events: rows });
   } catch (error) {
     console.error("Admin events list failed:", error);
@@ -61,7 +74,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    const access = await requireSession();
+    if (!access || access.role !== "admin") return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     const partnerOne = typeof body.partnerOne === "string" ? body.partnerOne.trim() : "";
     const partnerTwo = typeof body.partnerTwo === "string" ? body.partnerTwo.trim() : "";

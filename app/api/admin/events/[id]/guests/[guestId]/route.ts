@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  return !!session && (session.user as typeof session.user & { role?: string }).role === "admin";
-}
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -18,8 +13,8 @@ function database() {
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string; guestId: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id, guestId } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     const fullName = typeof body.fullName === "string" ? body.fullName.trim().slice(0, 120) : "";
     const email = typeof body.email === "string" && body.email.trim() ? body.email.trim().toLowerCase().slice(0, 254) : null;
@@ -49,8 +44,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string; guestId: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id, guestId } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const rows = await sql`UPDATE invitation_guests SET archived_at = now() WHERE id = ${guestId}::uuid AND invitation_id = ${id}::uuid AND archived_at IS NULL RETURNING id`;
     if (!rows.length) return NextResponse.json({ error: "Guest not found." }, { status: 404 });

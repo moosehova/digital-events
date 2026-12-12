@@ -1,16 +1,13 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createAuth } from "@/app/lib/auth";
+import { requireSession } from "@/app/lib/access";
 import { EventsManager } from "./events-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
+  const session = await requireSession();
   if (!session) redirect("/login");
-  const role = (session.user as typeof session.user & { role?: string }).role;
-  if (role !== "admin") redirect("/login?error=unauthorised");
 
   return (
     <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">

@@ -1,17 +1,10 @@
 import { NextResponse } from "next/server";
 import { neon, NeonQueryFunction } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess, hasPackageTier } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  if (!session) return null;
-  const user = session.user as typeof session.user & { role?: string };
-  return user.role === "admin" ? user : null;
-}
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -53,13 +46,13 @@ async function performCheckIn(sql: NeonQueryFunction<false, false>, invitationId
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const admin = await requireAdmin();
-    if (!admin) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    const admin = await requireEventAccess(id);
+    if (!admin) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const event = await loadEvent(sql, id);
     if (!event) return NextResponse.json({ error: "Event not found." }, { status: 404 });
-    if (event.packageTier !== "premium") {
+    if (!hasPackageTier(event.packageTier, "premium")) {
       return NextResponse.json({ event, error: "QR check-in is a Premium feature. Upgrade this event's package in Event details to turn it on." }, { status: 403 });
     }
     const guests = await sql`
@@ -87,14 +80,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const admin = await requireAdmin();
-    if (!admin) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    const admin = await requireEventAccess(id);
+    if (!admin) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     const sql = database();
     const event = await loadEvent(sql, id);
     if (!event) return NextResponse.json({ error: "Event not found." }, { status: 404 });
-    if (event.packageTier !== "premium") return NextResponse.json({ error: "QR check-in is a Premium feature for this event." }, { status: 403 });
+    if (!hasPackageTier(event.packageTier, "premium")) return NextResponse.json({ error: "QR check-in is a Premium feature for this event." }, { status: 403 });
 
     const action = body.action;
     if (action === "reverse") {

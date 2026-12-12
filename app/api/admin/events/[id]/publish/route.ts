@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const session = await createAuth().api.getSession({ headers: await headers() });
-    if (!session || (session.user as typeof session.user & { role?: string }).role !== "admin") {
-      return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
-    }
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const databaseUrl = process.env.DATABASE_URL;
     if (!databaseUrl) throw new Error("Database connection is not configured.");
     const sql = neon(databaseUrl);

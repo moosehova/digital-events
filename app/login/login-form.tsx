@@ -50,6 +50,7 @@ export function LoginForm() {
       <button type="submit" disabled={loading} className="flex h-13 w-full items-center justify-center rounded-xl bg-[#512653] px-5 text-sm font-semibold text-white shadow-lg shadow-[#512653]/15 transition hover:bg-[#67376a] disabled:cursor-not-allowed disabled:opacity-60">
         {loading ? "Signing you in…" : "Sign in to dashboard"}
       </button>
+      <p className="text-center text-xs text-[#9a8b99]">New couple? <a href="/register" className="font-semibold text-[#765179] underline underline-offset-4">Create an account</a></p>
     </form>
   );
 }

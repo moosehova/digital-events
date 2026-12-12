@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  return !!session && (session.user as typeof session.user & { role?: string }).role === "admin";
-}
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -23,8 +18,8 @@ function makeCode() {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const event = await sql`SELECT id::text AS id, slug, status FROM invitations WHERE id = ${id}::uuid LIMIT 1`;
     if (!event.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
@@ -56,8 +51,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     const fullName = typeof body.fullName === "string" ? body.fullName.trim().slice(0, 120) : "";
     const email = typeof body.email === "string" && body.email.trim() ? body.email.trim().toLowerCase().slice(0, 254) : null;

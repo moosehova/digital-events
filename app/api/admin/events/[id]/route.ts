@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { headers } from "next/headers";
-import { createAuth } from "@/app/lib/auth";
+import { requireEventAccess } from "@/app/lib/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-async function requireAdmin() {
-  const session = await createAuth().api.getSession({ headers: await headers() });
-  if (!session) return false;
-  return (session.user as typeof session.user & { role?: string }).role === "admin";
-}
 
 function toStoredEventDate(value: string) {
   const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
@@ -27,8 +20,8 @@ function database() {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const rows = await sql`
       SELECT i.id::text AS id, i.slug, i.title, i.partner_one AS "partnerOne",
@@ -57,8 +50,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
+    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     if (Object.keys(body).length === 1 && typeof body.status === "string") {
       const nextStatus = body.status;
@@ -96,10 +89,6 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const mapUrl = typeof body.mapUrl === "string" && body.mapUrl.trim() ? body.mapUrl.trim() : null;
     const story = typeof body.story === "string" && body.story.trim() ? body.story.trim() : null;
     const musicUrl = typeof body.musicUrl === "string" && body.musicUrl.trim() ? body.musicUrl.trim() : null;
-    const programme = Array.isArray(body.programme) ? body.programme : [];
-    const giftDetails = body.giftDetails && typeof body.giftDetails === "object" && !Array.isArray(body.giftDetails)
-      ? body.giftDetails
-      : {};
 
     if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || !toStoredEventDate(eventDate)) {
       return NextResponse.json({ error: "Enter both partner names, a valid contact email and a valid wedding date." }, { status: 400 });
@@ -110,6 +99,18 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (mapUrl && !/^https:\/\//i.test(mapUrl)) return NextResponse.json({ error: "Map link must start with https://." }, { status: 400 });
 
     const sql = database();
+    // This PATCH is shared by forms that only post a subset of fields (e.g. event-details.tsx
+    // never sends programme/giftDetails/musicUrl/allowPriceSelection): preserve whatever the
+    // caller's body omits instead of overwriting it with an empty default.
+    const current = await sql`SELECT programme, gift_details AS "giftDetails", music_url AS "musicUrl", allow_price_selection AS "allowPriceSelection" FROM invitations WHERE id = ${id}::uuid LIMIT 1`;
+    if (!current.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
+    const programme = Array.isArray(body.programme) ? body.programme : current[0].programme;
+    const giftDetails = body.giftDetails && typeof body.giftDetails === "object" && !Array.isArray(body.giftDetails)
+      ? body.giftDetails
+      : current[0].giftDetails;
+    const resolvedMusicUrl = "musicUrl" in body ? musicUrl : current[0].musicUrl;
+    const allowPriceSelection = "allowPriceSelection" in body ? body.allowPriceSelection === true : current[0].allowPriceSelection;
+
     const rows = await sql`
       WITH target AS (
         SELECT couple_id FROM invitations WHERE id = ${id}::uuid
@@ -127,7 +128,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           ceremony_address = ${ceremonyAddress}, reception_name = ${receptionName},
           reception_address = ${receptionAddress}, map_url = ${mapUrl},
           story = ${story}, programme = ${JSON.stringify(programme)}::jsonb,
-          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${musicUrl}, allow_price_selection = ${body.allowPriceSelection === true}, updated_at = now()
+          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${resolvedMusicUrl}, allow_price_selection = ${allowPriceSelection}, updated_at = now()
       WHERE id = ${id}::uuid AND EXISTS (SELECT 1 FROM updated_couple)
       RETURNING id::text AS id, slug, status, updated_at AS "updatedAt"
     `;
