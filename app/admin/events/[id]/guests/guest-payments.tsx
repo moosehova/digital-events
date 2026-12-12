@@ -4,9 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 type Guest = { id: string; fullName: string };
 type Price = { id: string; name: string; amountZmw: string; isActive: boolean };
 type Account = { accountId: string; guestId: string | null; guestName: string; amountDueZmw: string; amountPaidZmw: string; balanceZmw: string; paymentCount: number; status: string };
-type History = { id: string; amountZmw: string; paymentMethod: string; transactionReference: string | null; receivedAt: string };
+type History = { id: string; amountZmw: string; paymentMethod: string; transactionReference: string | null; receivedAt: string; guestName: string };
 type Data = { accounts: Account[]; history: History[]; totals: { expectedZmw: string; collectedZmw: string } };
-const money = (v: string | number) => "K" + Number(v || 0).toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (v: string | number) => {
+  const n = Number(v || 0);
+  return (n < 0 ? "-K" : "K") + Math.abs(n).toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
 
 export function GuestPayments({ eventId, guests }: { eventId: string; guests: Guest[] }) {
   const [prices, setPrices] = useState<Price[]>([]);
@@ -83,6 +86,6 @@ export function GuestPayments({ eventId, guests }: { eventId: string; guests: Gu
     </div>
     {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}{message && <p role="status" className="mt-3 text-sm text-emerald-700">{message}</p>}
     <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-[#faf7fa] text-xs uppercase tracking-wide text-[#988898]"><tr><th className="px-3 py-3">Guest</th><th className="px-3 py-3">Due</th><th className="px-3 py-3">Paid</th><th className="px-3 py-3">Balance</th><th className="px-3 py-3">Status</th></tr></thead><tbody className="divide-y divide-[#f2edf2]">{(data?.accounts || []).map(a => <tr key={a.accountId}><td className="px-3 py-3 font-semibold">{a.guestName}<p className="text-xs font-normal text-[#988898]">{a.paymentCount} payment(s)</p></td><td className="px-3 py-3">{money(a.amountDueZmw)}</td><td className="px-3 py-3">{money(a.amountPaidZmw)}</td><td className="px-3 py-3">{money(a.balanceZmw)}</td><td className="px-3 py-3"><span className="rounded-full bg-[#f3edf3] px-2.5 py-1 text-xs font-semibold">{a.status.replace("_", " ")}</span></td></tr>)}</tbody></table>{!data?.accounts.length && <p className="py-6 text-center text-sm text-[#988898]">Assign prices to guests to start tracking collections.</p>}</div>
-    <div className="mt-5"><h3 className="mb-2 font-semibold">Recent payment history</h3>{data?.history.length ? <div className="space-y-2">{data.history.map(h => <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#faf7fa] px-3 py-2 text-xs"><span className="font-semibold">{money(h.amountZmw)} · {h.paymentMethod.replace("_", " ")}</span><span className="text-[#887a88]">{h.transactionReference || "No reference"} · {new Intl.DateTimeFormat("en-ZM", { dateStyle: "medium", timeZone: "Africa/Lusaka" }).format(new Date(h.receivedAt))}</span></div>)}</div> : <p className="text-xs text-[#988898]">No payments recorded yet.</p>}</div>
+    <div className="mt-5"><h3 className="mb-2 font-semibold">Recent payment history</h3>{data?.history.length ? <div className="space-y-2">{data.history.map(h => <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#faf7fa] px-3 py-2 text-xs"><span className="font-semibold">{h.guestName} · {money(h.amountZmw)} · {h.paymentMethod.replace("_", " ")}</span><span className="text-[#887a88]">{h.transactionReference || "No reference"} · {new Intl.DateTimeFormat("en-ZM", { dateStyle: "medium", timeZone: "Africa/Lusaka" }).format(new Date(h.receivedAt))}</span></div>)}</div> : <p className="text-xs text-[#988898]">No payments recorded yet.</p>}</div>
   </section>;
 }
