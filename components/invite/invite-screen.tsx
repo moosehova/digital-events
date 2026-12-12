@@ -67,12 +67,13 @@ const Kicker = ({ children }: { children: ReactNode }) => (
   <p className="text-center text-[9.5px] font-semibold uppercase tracking-[0.32em] text-[var(--mu)]">{children}</p>
 );
 
-function Rsvp({ t, c, interactive }: { t: Theme; c: Couple; interactive: boolean }) {
+function Rsvp({ t, c, interactive, invitationSlug }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string }) {
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
   const [name, setName] = useState("");
   const [guests, setGuests] = useState(1);
   const [err, setErr] = useState(false);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
   const replyBy = fmt(new Date(new Date(c.date).getTime() - 30 * 864e5).toISOString(), { day: "numeric", month: "long", year: "numeric" });
   const btn = "flex-1 rounded-full py-3 text-[12px] font-semibold transition";
 
@@ -87,13 +88,30 @@ function Rsvp({ t, c, interactive }: { t: Theme; c: Couple; interactive: boolean
           {ans === "yes" ? `We can't wait to celebrate with you${guests > 1 ? ` and your ${guests - 1 === 1 ? "guest" : `${guests - 1} guests`}` : ""}.` : "You'll be missed. Thank you for letting us know."}
         </p>
         <button type="button" onClick={() => setDone(false)} className="mt-4 text-[11px] font-semibold text-[var(--ac)] underline underline-offset-4">Change my reply</button>
-        <p className="mt-3 text-[10px] text-[var(--mu)]">Preview only: replies aren&apos;t sent.</p>
+        {!invitationSlug && <p className="mt-3 text-[10px] text-[var(--mu)]">Preview only: replies aren&apos;t sent.</p>}
       </div>
     );
 
   return (
     <form
-      onSubmit={(e) => { e.preventDefault(); if (!interactive) return; if (!name.trim() || !ans) { setErr(true); return; } setErr(false); setDone(true); }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!interactive) return;
+        if (!name.trim() || !ans) { setErr(true); return; }
+        setErr(false);
+        if (invitationSlug) {
+          setSending(true);
+          try {
+            const response = await fetch("/api/public/invitations/" + encodeURIComponent(invitationSlug) + "/rsvp", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ guestName: name.trim(), response: ans === "yes" ? "accepted" : "declined", guestCount: ans === "no" ? 0 : guests }),
+            });
+            if (!response.ok) throw new Error("RSVP failed");
+            setDone(true);
+          } catch { setErr(true); }
+          finally { setSending(false); }
+        } else { setDone(true); }
+      }}
       className="space-y-3"
     >
       <p className="text-center text-[12px] text-[var(--mu)]">Kindly reply by {replyBy}</p>
@@ -116,7 +134,7 @@ function Rsvp({ t, c, interactive }: { t: Theme; c: Couple; interactive: boolean
         </div>
       )}
       {err && <p className="text-center text-[11.5px] text-[var(--ac)]">Please choose a reply and add your name.</p>}
-      <button type="submit" tabIndex={interactive ? 0 : -1} className="h-12 w-full rounded-full bg-[var(--ac)] text-[13px] font-semibold tracking-wide text-[var(--on)] shadow-[0_10px_24px_-12px_var(--ac)]">Send my reply</button>
+      <button type="submit" tabIndex={interactive ? 0 : -1} className="h-12 w-full rounded-full bg-[var(--ac)] text-[13px] font-semibold tracking-wide text-[var(--on)] shadow-[0_10px_24px_-12px_var(--ac)]">{sending ? "Sending..." : "Send my reply"}</button>
     </form>
   );
 }
@@ -125,7 +143,7 @@ type ProgrammeItem = { time: string; title: string; description?: string };
 type GiftDetails = { message?: string; accountName?: string; accountNumber?: string; bankName?: string; mobileMoney?: string };
 type InvitationContent = { title?: string | null; story?: string | null; programme?: ProgrammeItem[] | null; giftDetails?: GiftDetails | null; musicUrl?: string | null; mapUrl?: string | null; ceremonyAddress?: string | null; receptionAddress?: string | null };
 
-export function InviteScreen({ t, c, interactive = false, photo, content }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent }) {
+export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string }) {
   const src = photo ?? asset(c.photo ?? "/couple.webp");
   const root = useRef<HTMLDivElement>(null);
   const left = useCountdown(c.date);
@@ -299,7 +317,7 @@ export function InviteScreen({ t, c, interactive = false, photo, content }: { t:
       <section className={`${sec} pb-14`} data-r>
         <Heading t={t}>Will you join us?</Heading>
         <Rule />
-        <Rsvp t={t} c={c} interactive={interactive} />
+        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} />
       </section>
 
       <footer className="relative px-7 pb-24 pt-4 text-center">
