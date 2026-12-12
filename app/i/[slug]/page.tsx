@@ -19,7 +19,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
       event_date AS "eventDate", theme_id AS theme, ceremony_name AS "ceremonyName",
       ceremony_address AS "ceremonyAddress", reception_name AS "receptionName",
       reception_address AS "receptionAddress", map_url AS "mapUrl", story, programme,
-      gift_details AS "giftDetails", music_url AS "musicUrl", status
+      gift_details AS "giftDetails", music_url AS "musicUrl", allow_price_selection AS "allowPriceSelection", status
     FROM invitations WHERE slug = ${slug} AND status = 'published' LIMIT 1
   `;
   const event = rows[0];
@@ -34,6 +34,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
     `;
     if (guests.length) invitedGuest = guests[0] as { fullName: string; maxGuests: number };
   }
+  const pricingOptions = event.allowPriceSelection ? await sql`SELECT id::text AS id, name, amount_zmw::text AS "amountZmw" FROM event_pricing_options WHERE invitation_id = (SELECT id FROM invitations WHERE slug = ${slug}) AND is_active = true ORDER BY created_at ASC` : [];
   const theme = themes.find((item) => item.id === event.theme) ?? themes[0];
   const couple = {
     a: String(event.partnerOne), b: String(event.partnerTwo),
@@ -53,7 +54,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
     <main className="min-h-screen bg-[#f5f1f4] py-6 sm:py-10">
       <div className="mx-auto w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[30px] bg-white shadow-2xl">
         <div className="max-h-[calc(100vh-32px)] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <InviteScreen t={theme} c={couple} content={content} interactive invitationSlug={String(event.slug)} invitationCode={invitedGuest ? code : undefined} invitedGuestName={invitedGuest?.fullName} maxGuests={invitedGuest?.maxGuests} />
+          <InviteScreen t={theme} c={couple} content={content} interactive invitationSlug={String(event.slug)} invitationCode={invitedGuest ? code : undefined} invitedGuestName={invitedGuest?.fullName} maxGuests={invitedGuest?.maxGuests} allowPriceSelection={Boolean(event.allowPriceSelection)} pricingOptions={pricingOptions as { id: string; name: string; amountZmw: string }[]} />
         </div>
       </div>
     </main>
