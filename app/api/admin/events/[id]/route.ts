@@ -37,7 +37,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         i.ceremony_name AS "ceremonyName", i.ceremony_address AS "ceremonyAddress",
         i.reception_name AS "receptionName", i.reception_address AS "receptionAddress",
         i.map_url AS "mapUrl", i.story, i.programme, i.gift_details AS "giftDetails",
-        i.music_url AS "musicUrl", i.published_at AS "publishedAt",
+        i.music_url AS "musicUrl", i.allow_price_selection AS "allowPriceSelection", i.published_at AS "publishedAt",
         i.created_at AS "createdAt", i.updated_at AS "updatedAt",
         c.id::text AS "coupleId", c.display_name AS "coupleName",
         c.email, c.phone, c.status AS "coupleStatus"
@@ -117,7 +117,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           ceremony_address = ${ceremonyAddress}, reception_name = ${receptionName},
           reception_address = ${receptionAddress}, map_url = ${mapUrl},
           story = ${story}, programme = ${JSON.stringify(programme)}::jsonb,
-          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${musicUrl}, updated_at = now()
+          gift_details = ${JSON.stringify(giftDetails)}::jsonb, music_url = ${musicUrl}, allow_price_selection = ${body.allowPriceSelection === true}, updated_at = now()
       WHERE id = ${id}::uuid AND EXISTS (SELECT 1 FROM updated_couple)
       RETURNING id::text AS id, slug, status, updated_at AS "updatedAt"
     `;
