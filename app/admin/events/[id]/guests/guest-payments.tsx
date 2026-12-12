@@ -17,6 +17,7 @@ export function GuestPayments({ eventId, guests }: { eventId: string; guests: Gu
   const [guestForPrice, setGuestForPrice] = useState("");
   const [priceForGuest, setPriceForGuest] = useState("");
   const [guestForPayment, setGuestForPayment] = useState("");
+  const [paymentGuestSearch, setPaymentGuestSearch] = useState("");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("cash");
   const [reference, setReference] = useState("");
@@ -72,7 +73,8 @@ export function GuestPayments({ eventId, guests }: { eventId: string; guests: Gu
       </form>
       <form className="rounded-xl border border-[#eee7ee] p-4" onSubmit={async e => { e.preventDefault(); if (await submit("/api/admin/events/" + eventId + "/payments", { guestId: guestForPayment, amountZmw: amount, paymentMethod: method, transactionReference: reference, notes }, "Payment recorded.")) { setAmount(""); setReference(""); setNotes(""); } }}>
         <h3 className="font-semibold">Record a payment</h3><p className="mb-3 mt-1 text-xs text-[#887a88]">For payments already received. This does not charge a guest online.</p>
-        <select required value={guestForPayment} onChange={e => setGuestForPayment(e.target.value)} className="mb-2 w-full rounded-xl border border-[#eadfea] px-3 py-3 text-sm"><option value="">Select guest</option>{guests.map(g => <option key={g.id} value={g.id}>{g.fullName}</option>)}</select>
+        <label className="mb-2 block"><span className="sr-only">Search guests</span><div className="relative"><input type="search" value={paymentGuestSearch} onChange={e => { setPaymentGuestSearch(e.target.value); setGuestForPayment(""); }} placeholder="Search guest by name..." className="w-full rounded-xl border border-[#eadfea] px-3 py-3 pl-10 text-sm outline-none focus:border-[#956d97]" /><span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#988898]">⌕</span></div></label>
+        <select required value={guestForPayment} onChange={e => setGuestForPayment(e.target.value)} className="mb-2 w-full rounded-xl border border-[#eadfea] px-3 py-3 text-sm"><option value="">Select guest ({guests.filter(g => g.fullName.toLowerCase().includes(paymentGuestSearch.trim().toLowerCase())).length} found)</option>{guests.filter(g => g.fullName.toLowerCase().includes(paymentGuestSearch.trim().toLowerCase())).map(g => <option key={g.id} value={g.id}>{g.fullName}</option>)}</select>
         <div className="grid grid-cols-2 gap-2"><input required type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Amount (ZMW)" className="rounded-xl border border-[#eadfea] px-3 py-3 text-sm" /><select value={method} onChange={e => setMethod(e.target.value)} className="rounded-xl border border-[#eadfea] px-3 py-3 text-sm"><option value="cash">Cash</option><option value="mobile_money">Mobile money</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></div>
         <input value={reference} onChange={e => setReference(e.target.value)} placeholder="Transaction reference (optional)" className="mt-2 w-full rounded-xl border border-[#eadfea] px-3 py-3 text-sm" />
         <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Notes (optional)" className="mt-2 w-full rounded-xl border border-[#eadfea] px-3 py-3 text-sm" />
