@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type EventRecord = {
@@ -163,7 +164,7 @@ export function EventsManager() {
             {events.map((event) => (
               <article key={event.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{event.partnerOne} & {event.partnerTwo}</h3><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${event.status === "published" ? "bg-emerald-50 text-emerald-700" : event.status === "archived" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"}`}>{event.status}</span></div>
+                  <div className="flex flex-wrap items-center gap-2"><Link href={`/admin/events/${event.id}`} className="font-semibold text-[#512653] hover:underline">{event.partnerOne} & {event.partnerTwo} <span aria-hidden="true">↗</span></Link><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${event.status === "published" ? "bg-emerald-50 text-emerald-700" : event.status === "archived" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"}`}>{event.status}</span></div>
                   <p className="mt-1 text-sm text-[#988898]">{dateLabel(event.eventDate)} · {themes.find((theme) => theme.id === event.theme)?.label ?? event.theme}</p>
                   <p className="mt-1 truncate text-xs text-[#aa9daa]">{event.contactEmail ?? event.slug}{event.ceremonyName ? ` · ${event.ceremonyName}` : ""}</p>
                 </div>
