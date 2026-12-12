@@ -8,8 +8,8 @@ type Env = { DATABASE_URL: string; ALLOWED_ORIGIN?: string };
 const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", async (c, next) => {
-  const origin = c.env.ALLOWED_ORIGIN ?? "https://digitalevents.pwhost.cc";
-  return cors({ origin, allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["Content-Type"] })(c, next);
+  const allowedOrigins = (c.env.ALLOWED_ORIGIN ?? "https://digitalevents.pwhost.cc,https://moosehova.github.io").split(",").map((value) => value.trim());
+  return cors({ origin: (origin) => allowedOrigins.includes(origin) ? origin : allowedOrigins[0], allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["Content-Type"] })(c, next);
 });
 
 app.get("/health", async (c) => {
