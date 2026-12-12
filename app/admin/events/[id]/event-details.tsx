@@ -99,7 +99,6 @@ export function EventDetails({ eventId }: { eventId: string }) {
   if (loading) return <main className="min-h-screen bg-[#f8f6f8] p-8 text-center text-sm text-[#887a88]">Loading your event…</main>;
   if (!event) return <main className="min-h-screen bg-[#f8f6f8] p-8"><p className="text-red-700">{error || "Event not found."}</p><Link href="/admin/events" className="mt-4 inline-block text-sm font-semibold text-[#765179]">← Back to events</Link></main>;
 
-  const statusStyle = event.status === "published" ? "bg-emerald-50 text-emerald-700" : event.status === "archived" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700";
   const venueSummary = event.ceremonyName || event.receptionName || "Venue details to be added";
 
   return (
