@@ -6,8 +6,10 @@ import { site, waLink } from "@/lib/site-config";
 import { btnGhost, btnPrimary, serif } from "@/lib/ui";
 import { PhoneFrame, ScaledScreen } from "@/components/invite/phone";
 import { couples, themes } from "@/components/invite/themes";
+import { OrbitRingMobile } from "@/components/ui/orbit-ring-mobile";
 
-// Shown below 768px in place of the 3D hero, which is too small to read on a phone.
+// Shown below 768px in place of the desktop hero: same orbiting-ring visual,
+// resized and simplified so text and tap targets stay readable on a phone.
 export function MobileHero() {
   return (
     <section className="relative overflow-hidden bg-[radial-gradient(600px_420px_at_50%_85%,#f5d9e0,transparent_70%)] px-5 pb-16 pt-5 md:hidden">
@@ -38,10 +40,9 @@ export function MobileHero() {
       </div>
 
       <div className="relative mx-auto mt-10 max-w-[340px]">
-        <div aria-hidden className="absolute inset-x-0 top-6 mx-auto aspect-square w-[90%] rounded-full bg-[radial-gradient(circle,#fffaf8,rgba(245,217,224,.7)_45%,transparent_70%)]" />
-        <img src={asset("/couple.webp")} alt="A groom kissing his smiling bride on the cheek" className="relative w-full drop-shadow-[0_24px_30px_rgba(91,33,96,.25)]" />
+        <OrbitRingMobile heroImage={asset("/couple.webp")} heroImageAlt="A groom kissing his smiling bride on the cheek" />
       </div>
-      <div className="relative z-10 mx-auto -mt-44 flex justify-end pr-2" style={{ maxWidth: 340 }}>
+      <div className="relative z-10 mx-auto -mt-28 flex justify-end pr-2" style={{ maxWidth: 340 }}>
         <PhoneFrame className="w-[42%] rotate-[7deg]">
           <ScaledScreen t={themes[0]} c={couples[0]} />
         </PhoneFrame>
