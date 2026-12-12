@@ -36,9 +36,37 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
       DO UPDATE SET guest_name = EXCLUDED.guest_name,
         response = EXCLUDED.response, guest_count = EXCLUDED.guest_count, pricing_option_id = EXCLUDED.pricing_option_id,
         submitted_at = now(), updated_at = now()
-      RETURNING id
+      RETURNING id, invitation_id::text AS "invitationId", guest_id::text AS "guestId", guest_name AS "guestName",
+        response, pricing_option_id::text AS "pricingOptionId"
     `;
     if (!rows.length) return NextResponse.json({ error: "This invitation is invalid, expired, or the guest allowance was exceeded." }, { status: 404 });
+    const rsvp = rows[0];
+    if (rsvp.response === "accepted" && rsvp.pricingOptionId && rsvp.guestId) {
+      const existing = await sql`
+        SELECT a.id, a.pricing_option_id AS "pricingOptionId",
+          EXISTS (SELECT 1 FROM guest_payment_records p WHERE p.account_id = a.id AND p.status = 'confirmed') AS "hasPayments"
+        FROM guest_payment_accounts a WHERE a.invitation_id = ${rsvp.invitationId}::uuid AND a.guest_id = ${rsvp.guestId}::uuid
+      `;
+      const current = existing[0];
+      if (!current || !current.hasPayments) {
+        await sql`
+          INSERT INTO guest_payment_accounts (invitation_id, guest_id, pricing_option_id, guest_name, amount_due_zmw, source, needs_review, review_reason)
+          SELECT i.id, g.id, p.id, g.full_name, p.amount_zmw, 'guest_rsvp', false, NULL
+          FROM invitation_guests g JOIN invitations i ON i.id = g.invitation_id
+          JOIN event_pricing_options p ON p.id = ${rsvp.pricingOptionId}::uuid AND p.invitation_id = i.id
+          WHERE g.id = ${rsvp.guestId}::uuid
+          ON CONFLICT (invitation_id, guest_id) DO UPDATE SET
+            pricing_option_id = EXCLUDED.pricing_option_id, amount_due_zmw = EXCLUDED.amount_due_zmw,
+            guest_name = EXCLUDED.guest_name, source = 'guest_rsvp', needs_review = false, review_reason = NULL, updated_at = now()
+        `;
+      } else if (current.pricingOptionId !== rsvp.pricingOptionId) {
+        await sql`
+          UPDATE guest_payment_accounts SET needs_review = true,
+            review_reason = 'Guest changed their RSVP price selection after payment(s) were recorded.', updated_at = now()
+          WHERE id = ${current.id}::uuid
+        `;
+      }
+    }
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("Public RSVP submission failed:", error);

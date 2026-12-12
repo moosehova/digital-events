@@ -27,6 +27,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         COALESCE(SUM(p.amount_zmw) FILTER (WHERE p.status = 'confirmed'), 0)::text AS "amountPaidZmw",
         (a.amount_due_zmw - COALESCE(SUM(p.amount_zmw) FILTER (WHERE p.status = 'confirmed'), 0))::text AS "balanceZmw",
         COUNT(p.id)::int AS "paymentCount",
+        a.source, a.needs_review AS "needsReview", a.review_reason AS "reviewReason",
         CASE WHEN COALESCE(SUM(p.amount_zmw) FILTER (WHERE p.status = 'confirmed'), 0) = 0 THEN 'unpaid'
           WHEN COALESCE(SUM(p.amount_zmw) FILTER (WHERE p.status = 'confirmed'), 0) < a.amount_due_zmw THEN 'partially_paid'
           WHEN COALESCE(SUM(p.amount_zmw) FILTER (WHERE p.status = 'confirmed'), 0) = a.amount_due_zmw THEN 'paid'
@@ -69,15 +70,26 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       const pricingOptionId = typeof body.pricingOptionId === "string" ? body.pricingOptionId : "";
       const sql = database();
       const assigned = await sql`
-        INSERT INTO guest_payment_accounts (invitation_id, guest_id, pricing_option_id, guest_name, amount_due_zmw)
-        SELECT g.invitation_id, g.id, p.id, g.full_name, p.amount_zmw
+        INSERT INTO guest_payment_accounts (invitation_id, guest_id, pricing_option_id, guest_name, amount_due_zmw, source, needs_review, review_reason)
+        SELECT g.invitation_id, g.id, p.id, g.full_name, p.amount_zmw, 'admin', false, NULL
         FROM invitation_guests g JOIN event_pricing_options p ON p.id = ${pricingOptionId}::uuid AND p.invitation_id = g.invitation_id AND p.is_active = true
         WHERE g.id = ${guestId}::uuid AND g.invitation_id = ${id}::uuid AND g.archived_at IS NULL
-        ON CONFLICT (invitation_id, guest_id) DO UPDATE SET pricing_option_id = EXCLUDED.pricing_option_id, amount_due_zmw = EXCLUDED.amount_due_zmw, guest_name = EXCLUDED.guest_name, updated_at = now()
+        ON CONFLICT (invitation_id, guest_id) DO UPDATE SET pricing_option_id = EXCLUDED.pricing_option_id, amount_due_zmw = EXCLUDED.amount_due_zmw, guest_name = EXCLUDED.guest_name, source = 'admin', needs_review = false, review_reason = NULL, updated_at = now()
         RETURNING id::text AS "accountId"
       `;
       if (!assigned.length) return NextResponse.json({ error: "Choose a valid active price and guest for this event." }, { status: 400 });
       return NextResponse.json({ account: assigned[0] });
+    }
+    if (body.action === "resolve_review") {
+      const accountId = typeof body.accountId === "string" ? body.accountId : "";
+      const sql = database();
+      const resolved = await sql`
+        UPDATE guest_payment_accounts SET needs_review = false, review_reason = NULL, updated_at = now()
+        WHERE id = ${accountId}::uuid AND invitation_id = ${id}::uuid
+        RETURNING id::text AS "accountId"
+      `;
+      if (!resolved.length) return NextResponse.json({ error: "Account not found for this event." }, { status: 404 });
+      return NextResponse.json({ account: resolved[0] });
     }
     const amount = typeof body.amountZmw === "string" || typeof body.amountZmw === "number" ? String(body.amountZmw) : "";
     const method = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
