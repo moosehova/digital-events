@@ -121,7 +121,11 @@ function Rsvp({ t, c, interactive }: { t: Theme; c: Couple; interactive: boolean
   );
 }
 
-export function InviteScreen({ t, c, interactive = false, photo }: { t: Theme; c: Couple; interactive?: boolean; photo?: string }) {
+type ProgrammeItem = { time: string; title: string; description?: string };
+type GiftDetails = { message?: string; accountName?: string; accountNumber?: string; bankName?: string; mobileMoney?: string };
+type InvitationContent = { title?: string | null; story?: string | null; programme?: ProgrammeItem[] | null; giftDetails?: GiftDetails | null; musicUrl?: string | null; mapUrl?: string | null; ceremonyAddress?: string | null; receptionAddress?: string | null };
+
+export function InviteScreen({ t, c, interactive = false, photo, content }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent }) {
   const src = photo ?? asset(c.photo ?? "/couple.webp");
   const root = useRef<HTMLDivElement>(null);
   const left = useCountdown(c.date);
@@ -168,7 +172,10 @@ export function InviteScreen({ t, c, interactive = false, photo }: { t: Theme; c
   const time = fmt(c.date, { hour: "2-digit", minute: "2-digit", hour12: false });
   const sec = "relative px-7 py-10";
   const card = "rounded-3xl bg-[var(--pn)] p-5 ring-1 ring-[var(--ln)]";
-  const timeline = [["Ceremony", time], ["Photos with family", "12:30"], ["Reception", "14:00"], ["First dance", "16:30"], ["Send-off", "19:00"]];
+  const timeline = (content?.programme ?? []).filter((item) => item.title?.trim());
+  const gifts = content?.giftDetails ?? {};
+  const hasGifts = Object.values(gifts).some((value) => typeof value === "string" && value.trim());
+  const mapFor = (venue: string, address?: string | null) => content?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([venue, address, c.city, "Zambia"].filter(Boolean).join(", "))}`;
 
   return (
     <div ref={root} className={`inv relative w-[360px] overflow-hidden font-['Manrope',system-ui,sans-serif] ${interactive ? "" : "static"}`} style={vars}>
@@ -184,7 +191,7 @@ export function InviteScreen({ t, c, interactive = false, photo }: { t: Theme; c
             <div className="inv-amp my-1 inline-block text-[0.5em] opacity-80" style={{ ...(t.script ? {} : { fontStyle: "italic" }), ...(t.foil ? { backgroundImage: t.foil, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" } : {}) }}>&amp;</div>
             <div className="nm">{c.b}</div>
           </div>
-          <p className="inv-sub mx-auto mt-4 max-w-[230px] text-[10px] font-semibold uppercase leading-relaxed tracking-[0.26em] text-[var(--mu)]">invite you to celebrate their wedding</p>
+          <p className="inv-sub mx-auto mt-4 max-w-[250px] text-[10px] font-semibold uppercase leading-relaxed tracking-[0.26em] text-[var(--mu)]">{content?.title?.trim() || "invite you to celebrate their wedding"}</p>
         </div>
         <div className="absolute bottom-0 left-1/2 h-[300px] w-[330px] -translate-x-1/2">
           <div className="inv-back absolute inset-0">
@@ -244,41 +251,49 @@ export function InviteScreen({ t, c, interactive = false, photo }: { t: Theme; c
                 <span className="mt-0.5 block text-[15px] font-semibold">{v}</span>
                 <span className="block text-[12px] text-[var(--mu)]">{c.city}</span>
               </span>
-              <a href={maps(v)} target="_blank" rel="noreferrer" tabIndex={interactive ? 0 : -1} className="rounded-full px-3 py-2 text-[11px] font-semibold text-[var(--ac)] ring-1 ring-[var(--ln)]">Map</a>
+              <a href={mapFor(v, l === "Ceremony" ? content?.ceremonyAddress : content?.receptionAddress)} target="_blank" rel="noreferrer" tabIndex={interactive ? 0 : -1} className="rounded-full px-3 py-2 text-[11px] font-semibold text-[var(--ac)] ring-1 ring-[var(--ln)]">Map</a>
             </div>
           ))}
         </div>
       </section>
 
-      {/* timeline */}
-      <section className={sec} data-r>
-        <Heading t={t}>Order of the day</Heading>
-        <Rule />
-        <ol className="inv-tl relative mx-auto w-[240px]">
-          <span className="inv-line absolute bottom-3 left-[68px] top-3 w-px bg-[var(--ac)] opacity-60" />
-          {timeline.map(([l, h]) => (
-            <li key={l} className="relative flex items-center gap-5 py-2.5">
-              <span className="w-12 text-right text-[13px] font-semibold tabular-nums">{h}</span>
-              <span className="relative z-10 h-2.5 w-2.5 rounded-full bg-[var(--ac)] ring-4 ring-[var(--pn)]" />
-              <span className="text-[13.5px]">{l}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* couple story */}
+      {content?.story?.trim() && <section className={sec} data-r>
+        <Heading t={t}>Our story</Heading><Rule />
+        <p className="whitespace-pre-wrap text-center text-[13.5px] leading-7 text-[var(--mu)]">{content.story}</p>
+      </section>}
 
-      {/* dress code + gifts */}
-      <section className={`${sec} space-y-3`} data-r>
-        <div className={card}>
-          <div className="flex items-center gap-2 text-[var(--ac)]"><Shirt className="h-4 w-4" /><span className="text-[10px] font-semibold uppercase tracking-[0.24em]">Dress code</span></div>
-          <p className="mt-2 text-[13.5px] leading-relaxed">Formal. We&apos;d love to see you in our wedding colours.</p>
-          <div className="mt-3 flex gap-2">{t.swatches.map((s) => <span key={s} className="inv-sw h-7 w-7 rounded-full ring-2 ring-[var(--ln)]" style={{ background: s }} />)}</div>
-        </div>
+      {/* programme */}
+      {timeline.length > 0 && <section className={sec} data-r>
+        <Heading t={t}>Order of the day</Heading><Rule />
+        <ol className="inv-tl relative mx-auto w-[270px]">
+          <span className="inv-line absolute bottom-3 left-[68px] top-3 w-px bg-[var(--ac)] opacity-60" />
+          {timeline.map((item, index) => <li key={item.title + index} className="relative flex items-start gap-5 py-2.5">
+            <span className="w-12 shrink-0 pt-0.5 text-right text-[13px] font-semibold tabular-nums">{item.time || "TBC"}</span>
+            <span className="relative z-10 mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--ac)] ring-4 ring-[var(--pn)]" />
+            <span className="text-[13.5px]"><span className="block">{item.title}</span>{item.description && <span className="mt-1 block text-[11px] leading-relaxed text-[var(--mu)]">{item.description}</span>}</span>
+          </li>)}
+        </ol>
+      </section>}
+
+      {/* gifts */}
+      {hasGifts && <section className={sec} data-r>
         <div className={card}>
           <div className="flex items-center gap-2 text-[var(--ac)]"><Gift className="h-4 w-4" /><span className="text-[10px] font-semibold uppercase tracking-[0.24em]">Gifts</span></div>
-          <p className="mt-2 text-[13.5px] leading-relaxed">Your presence is our greatest gift. If you wish to bless us, mobile money details are below.</p>
-          <p className="mt-2 text-[12px] text-[var(--mu)]">Airtel Money · MTN MoMo</p>
+          {gifts.message && <p className="mt-2 text-[13.5px] leading-relaxed">{gifts.message}</p>}
+          <div className="mt-3 space-y-2 text-[12px] text-[var(--mu)]">
+            {gifts.accountName && <p><strong className="text-[var(--tx)]">Account name:</strong> {gifts.accountName}</p>}
+            {gifts.bankName && <p><strong className="text-[var(--tx)]">Bank:</strong> {gifts.bankName}</p>}
+            {gifts.accountNumber && <p><strong className="text-[var(--tx)]">Account number:</strong> {gifts.accountNumber}</p>}
+            {gifts.mobileMoney && <p><strong className="text-[var(--tx)]">Mobile money:</strong> {gifts.mobileMoney}</p>}
+          </div>
         </div>
-      </section>
+      </section>}
+      {content?.musicUrl?.trim() && <section className={sec} data-r>
+        <div className={card}><p className="mb-3 text-center text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--mu)]">A song for our day</p>
+          <audio controls preload="none" className="w-full" src={content.musicUrl}>Your browser does not support audio playback.</audio>
+        </div>
+      </section>}
 
       {/* rsvp */}
       <section className={`${sec} pb-14`} data-r>
