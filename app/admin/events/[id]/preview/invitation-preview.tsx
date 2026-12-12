@@ -45,6 +45,8 @@ export function InvitationPreview({ eventId }: { eventId: string }) {
   const [event, setEvent] = useState<EventData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState("");
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
@@ -56,6 +58,19 @@ export function InvitationPreview({ eventId }: { eventId: string }) {
     finally { setLoading(false); }
   }, [eventId]);
   useEffect(() => { void load(); }, [load]);
+
+  async function publishInvitation() {
+    if (!event || !window.confirm("Publish this invitation? Anyone with its link will be able to view it and submit an RSVP.")) return;
+    setPublishing(true); setPublishError("");
+    try {
+      const response = await fetch("/api/admin/events/" + eventId + "/publish", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not publish invitation.");
+      setEvent((current) => current ? { ...current, status: "published" } : current);
+    } catch (e) {
+      setPublishError(e instanceof Error ? e.message : "Could not publish invitation.");
+    } finally { setPublishing(false); }
+  }
 
   const theme = useMemo(() => themes.find((item) => item.id === event?.theme) ?? themes[0], [event?.theme]);
   const couple: Couple | null = event ? {
@@ -78,8 +93,12 @@ export function InvitationPreview({ eventId }: { eventId: string }) {
         <EventWorkspaceNav eventId={eventId} active="preview" />
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">STEP 03 · REVIEW</p><h1 className="mt-2 text-3xl font-semibold">{event.title || `${event.partnerOne} & ${event.partnerTwo}`}</h1><p className="mt-2 text-sm text-[#887a88]">Review the saved invitation before publishing.</p></div>
-          <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">{event.status === "published" ? "Published" : "Draft · Private"}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {event.status === "published" ? <a href={"/i/" + event.slug} target="_blank" rel="noreferrer" className="rounded-xl bg-[#512653] px-4 py-2 text-sm font-semibold text-white">Open public invitation ↗</a> : <button type="button" onClick={publishInvitation} disabled={publishing} className="rounded-xl bg-[#512653] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{publishing ? "Publishing…" : "Publish invitation"}</button>}
+            <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">{event.status === "published" ? "Published · Public" : "Draft · Private"}</span>
+          </div>
         </div>
+        {publishError && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{publishError}</p>}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_390px]">
           <section className="rounded-2xl border border-[#eee7ee] bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-bold tracking-[0.16em] text-[#956d97]">GUEST VIEW</p><p className="mt-1 text-sm font-semibold">{theme.name}</p></div><span className="text-xs text-[#988898]">Scroll to explore</span></div>
