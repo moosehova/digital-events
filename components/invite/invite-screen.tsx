@@ -67,9 +67,9 @@ const Kicker = ({ children }: { children: ReactNode }) => (
   <p className="text-center text-[9.5px] font-semibold uppercase tracking-[0.32em] text-[var(--mu)]">{children}</p>
 );
 
-function Rsvp({ t, c, interactive, invitationSlug }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string }) {
+function Rsvp({ t, c, interactive, invitationSlug, invitationCode, invitedGuestName, maxGuests = 1 }: { t: Theme; c: Couple; interactive: boolean; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number }) {
   const [ans, setAns] = useState<"yes" | "no" | null>(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(invitedGuestName ?? "");
   const [guests, setGuests] = useState(1);
   const [err, setErr] = useState(false);
   const [done, setDone] = useState(false);
@@ -97,14 +97,14 @@ function Rsvp({ t, c, interactive, invitationSlug }: { t: Theme; c: Couple; inte
       onSubmit={async (e) => {
         e.preventDefault();
         if (!interactive) return;
-        if (!name.trim() || !ans) { setErr(true); return; }
+        if (!ans || (invitationSlug && !invitationCode) || (!invitationSlug && !name.trim())) { setErr(true); return; }
         setErr(false);
         if (invitationSlug) {
           setSending(true);
           try {
             const response = await fetch("/api/public/invitations/" + encodeURIComponent(invitationSlug) + "/rsvp", {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ guestName: name.trim(), response: ans === "yes" ? "accepted" : "declined", guestCount: ans === "no" ? 0 : guests }),
+              body: JSON.stringify({ invitationCode, response: ans === "yes" ? "accepted" : "declined", guestCount: ans === "no" ? 0 : guests }),
             });
             if (!response.ok) throw new Error("RSVP failed");
             setDone(true);
@@ -119,22 +119,24 @@ function Rsvp({ t, c, interactive, invitationSlug }: { t: Theme; c: Couple; inte
         <button type="button" tabIndex={interactive ? 0 : -1} onClick={() => setAns("yes")} className={`${btn} ${ans === "yes" ? "bg-[var(--ac)] text-[var(--on)]" : "bg-[var(--pn)] ring-1 ring-[var(--ln)]"}`}>Joyfully accept</button>
         <button type="button" tabIndex={interactive ? 0 : -1} onClick={() => setAns("no")} className={`${btn} ${ans === "no" ? "bg-[var(--ac)] text-[var(--on)]" : "bg-[var(--pn)] ring-1 ring-[var(--ln)]"}`}>Regretfully decline</button>
       </div>
-      <input
-        tabIndex={interactive ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" aria-label="Your full name"
-        className="h-12 w-full rounded-2xl bg-[var(--pn)] px-4 text-[16px] outline-none ring-1 ring-[var(--ln)] placeholder:text-[var(--mu)] focus:ring-2 focus:ring-[var(--ac)]"
-      />
-      {ans !== "no" && (
+      {invitationSlug ? (
+        invitationCode ? <div className="rounded-2xl bg-[var(--pn)] px-4 py-3 text-center text-[13px] ring-1 ring-[var(--ln)]">Invited guest: <strong>{invitedGuestName}</strong></div>
+          : <p className="rounded-2xl bg-[var(--pn)] px-4 py-3 text-center text-[12px] leading-relaxed text-[var(--mu)] ring-1 ring-[var(--ln)]">This is a general invitation preview. Please use the personal invitation link sent to you to submit your RSVP.</p>
+      ) : (
+        <input tabIndex={interactive ? 0 : -1} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" aria-label="Your full name" className="h-12 w-full rounded-2xl bg-[var(--pn)] px-4 text-[16px] outline-none ring-1 ring-[var(--ln)] placeholder:text-[var(--mu)] focus:ring-2 focus:ring-[var(--ac)]" />
+      )}
+      {ans !== "no" && (!invitationSlug || invitationCode) && (
         <div className="flex h-12 items-center justify-between rounded-2xl bg-[var(--pn)] px-4 ring-1 ring-[var(--ln)]">
           <span className="text-[13px]">Number of guests</span>
           <span className="flex items-center gap-3">
             <button type="button" tabIndex={interactive ? 0 : -1} aria-label="Fewer guests" onClick={() => setGuests((g) => Math.max(1, g - 1))} className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[var(--ln)]"><Minus className="h-3.5 w-3.5" /></button>
             <span className="w-4 text-center text-[15px] font-semibold tabular-nums">{guests}</span>
-            <button type="button" tabIndex={interactive ? 0 : -1} aria-label="More guests" onClick={() => setGuests((g) => Math.min(6, g + 1))} className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[var(--ln)]"><Plus className="h-3.5 w-3.5" /></button>
+            <button type="button" tabIndex={interactive ? 0 : -1} aria-label="More guests" onClick={() => setGuests((g) => Math.min(invitationSlug ? maxGuests : 6, g + 1))} className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-[var(--ln)]"><Plus className="h-3.5 w-3.5" /></button>
           </span>
         </div>
       )}
-      {err && <p className="text-center text-[11.5px] text-[var(--ac)]">Please choose a reply and add your name.</p>}
-      <button type="submit" tabIndex={interactive ? 0 : -1} className="h-12 w-full rounded-full bg-[var(--ac)] text-[13px] font-semibold tracking-wide text-[var(--on)] shadow-[0_10px_24px_-12px_var(--ac)]">{sending ? "Sending..." : "Send my reply"}</button>
+      {err && <p className="text-center text-[11.5px] text-[var(--ac)]">{invitationSlug && !invitationCode ? "Please open your personal invitation link to reply." : "Please choose a reply and complete the required details."}</p>}
+      <button type="submit" disabled={!!invitationSlug && !invitationCode || sending} tabIndex={interactive ? 0 : -1} className="h-12 w-full rounded-full bg-[var(--ac)] text-[13px] font-semibold tracking-wide text-[var(--on)] shadow-[0_10px_24px_-12px_var(--ac)] disabled:opacity-40">{sending ? "Sending..." : "Send my reply"}</button>
     </form>
   );
 }
@@ -143,7 +145,7 @@ type ProgrammeItem = { time: string; title: string; description?: string };
 type GiftDetails = { message?: string; accountName?: string; accountNumber?: string; bankName?: string; mobileMoney?: string };
 type InvitationContent = { title?: string | null; story?: string | null; programme?: ProgrammeItem[] | null; giftDetails?: GiftDetails | null; musicUrl?: string | null; mapUrl?: string | null; ceremonyAddress?: string | null; receptionAddress?: string | null };
 
-export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string }) {
+export function InviteScreen({ t, c, interactive = false, photo, content, invitationSlug, invitationCode, invitedGuestName, maxGuests }: { t: Theme; c: Couple; interactive?: boolean; photo?: string; content?: InvitationContent; invitationSlug?: string; invitationCode?: string; invitedGuestName?: string; maxGuests?: number }) {
   const src = photo ?? asset(c.photo ?? "/couple.webp");
   const root = useRef<HTMLDivElement>(null);
   const left = useCountdown(c.date);
@@ -316,7 +318,7 @@ export function InviteScreen({ t, c, interactive = false, photo, content, invita
       <section className={`${sec} pb-14`} data-r>
         <Heading t={t}>Will you join us?</Heading>
         <Rule />
-        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} />
+        <Rsvp t={t} c={c} interactive={interactive} invitationSlug={invitationSlug} invitationCode={invitationCode} invitedGuestName={invitedGuestName} maxGuests={maxGuests} />
       </section>
 
       <footer className="relative px-7 pb-24 pt-4 text-center">
