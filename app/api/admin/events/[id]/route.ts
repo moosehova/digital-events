@@ -9,8 +9,9 @@ export const dynamic = "force-dynamic";
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const session = await createAuth().api.getSession({ headers: await headers() });
-    const role = (session?.user as (typeof session.user & { role?: string }) | undefined)?.role;
-    if (!session || role !== "admin") return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    const role = (session.user as typeof session.user & { role?: string }).role;
+    if (role !== "admin") return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
 
     const { id } = await context.params;
     const body = await request.json() as { status?: string };
