@@ -3,5 +3,8 @@
   "name": "pwhost-weddings-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-12",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://moosehova.github.io,https://digitalevents.pwhost.cc"
+  }
 }
