@@ -34,6 +34,11 @@ export function createAuth() {
       provider: "pg",
       schema: authSchema,
     }),
+    user: {
+      additionalFields: {
+        role: { type: "string", required: false, defaultValue: "user", input: false },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
