@@ -1,0 +1,21 @@
+{
+  "name": "pwhost-weddings-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.11.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261212.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.52.0"
+  }
+}
