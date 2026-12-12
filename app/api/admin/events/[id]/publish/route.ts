@@ -25,6 +25,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
       RETURNING slug, status, published_at AS "publishedAt"
     `;
     if (!rows.length) return NextResponse.json({ error: "Invitation not found or missing required details." }, { status: 404 });
+    await sql`UPDATE couples SET status = 'active', updated_at = now() WHERE id = (SELECT couple_id FROM invitations WHERE id = ${id}::uuid)`;
     return NextResponse.json({ event: rows[0] });
   } catch (error) {
     console.error("Invitation publish failed:", error);
