@@ -3,5 +3,5 @@
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-  baseURL: typeof window !== "undefined" ? window.location.origin : "https://digitalevents.pwhost.cc",
+  baseURL: typeof window !== "undefined" ? window.location.origin : "https://digital-events.moosehova.workers.dev",
 });
