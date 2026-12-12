@@ -148,7 +148,14 @@ export function EventDetails({ eventId }: { eventId: string }) {
         {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
-        <form onSubmit={save} className="space-y-5">
+        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-[#eadfea] bg-white/95 p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="px-1 text-xs text-[#988898]">Save your progress at any point.</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button type="submit" form="event-details-form" name="intent" value="save" disabled={saving} className="rounded-lg border border-[#e8dfe8] bg-white px-4 py-2.5 text-sm font-semibold text-[#765179] transition hover:bg-[#fbf8fb] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>
+            <button type="submit" form="event-details-form" name="intent" value="continue" disabled={saving} className="rounded-lg bg-[#512653] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3f1c42] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save & continue →"}</button>
+          </div>
+        </div>
+        <form id="event-details-form" onSubmit={save} className="space-y-5">
           <section className={section}>
             <div className="mb-5 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4edf4] text-lg">♡</span>
