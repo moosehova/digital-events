@@ -101,10 +101,10 @@ export const themes: Theme[] = [
 // Sample couples, one per design. To give a design its own photo, add photo: "/designs/<name>.webp"
 // and put the file in public/designs/.
 export const couples: Couple[] = [
-  { a: "Chanda", b: "Mwila", photo: "/designs/blush-romance.webp", date: "2027-02-14T10:00:00+02:00", city: "Lusaka", ceremony: "Grace Chapel", reception: "The Garden Pavilion" },
-  { a: "Thandiwe", b: "Kunda", photo: "/designs/chitenge-bold.webp", date: "2027-03-06T11:00:00+02:00", city: "Ndola", ceremony: "St. Mary's Church", reception: "Copperbelt Gardens" },
-  { a: "Natasha", b: "Bwalya", photo: "/designs/garden-sage.webp", date: "2027-03-21T10:30:00+02:00", city: "Livingstone", ceremony: "Riverside Chapel", reception: "Falls View Lodge" },
-  { a: "Mutale", b: "Chilufya", photo: "/designs/classic-ivory.webp", date: "2027-04-10T10:00:00+02:00", city: "Kitwe", ceremony: "United Church", reception: "Nkana Hall" },
-  { a: "Grace", b: "Daniel", photo: "/designs/emerald-night.webp", date: "2027-04-24T14:00:00+02:00", city: "Lusaka", ceremony: "Rosewood Chapel", reception: "Blossom Court" },
-  { a: "Ruth", b: "Musonda", photo: "/designs/royal-plum.webp", date: "2027-05-08T10:00:00+02:00", city: "Kabwe", ceremony: "Hillside Church", reception: "Green Acres Garden" },
+  { a: "Chanda", b: "Mwila", date: "2027-02-14T10:00:00+02:00", city: "Lusaka", ceremony: "Grace Chapel", reception: "The Garden Pavilion" },
+  { a: "Thandiwe", b: "Kunda", date: "2027-03-06T11:00:00+02:00", city: "Ndola", ceremony: "St. Mary's Church", reception: "Copperbelt Gardens" },
+  { a: "Natasha", b: "Bwalya", date: "2027-03-21T10:30:00+02:00", city: "Livingstone", ceremony: "Riverside Chapel", reception: "Falls View Lodge" },
+  { a: "Mutale", b: "Chilufya", date: "2027-04-10T10:00:00+02:00", city: "Kitwe", ceremony: "United Church", reception: "Nkana Hall" },
+  { a: "Grace", b: "Daniel", date: "2027-04-24T14:00:00+02:00", city: "Lusaka", ceremony: "Rosewood Chapel", reception: "Blossom Court" },
+  { a: "Ruth", b: "Musonda", date: "2027-05-08T10:00:00+02:00", city: "Kabwe", ceremony: "Hillside Church", reception: "Green Acres Garden" },
 ];
