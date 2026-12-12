@@ -52,6 +52,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const { id } = await context.params;
     const body = await request.json() as Record<string, unknown>;
+    if (Object.keys(body).length === 1 && typeof body.status === "string") {
+      const nextStatus = body.status;
+      if (!["draft", "published", "archived"].includes(nextStatus)) return NextResponse.json({ error: "Choose a valid event status." }, { status: 400 });
+      const sql = database();
+      if (nextStatus === "published") {
+        const ready = await sql`SELECT id FROM invitations WHERE id = ${id}::uuid AND LENGTH(TRIM(partner_one)) > 0 AND LENGTH(TRIM(partner_two)) > 0 AND event_date IS NOT NULL AND LENGTH(TRIM(slug)) > 0 LIMIT 1`;
+        if (!ready.length) return NextResponse.json({ error: "Complete the couple names and wedding date before publishing." }, { status: 400 });
+      }
+      const rows = await sql`UPDATE invitations SET status = ${nextStatus}, published_at = CASE WHEN ${nextStatus} = 'published' THEN COALESCE(published_at, now()) ELSE NULL END, updated_at = now() WHERE id = ${id}::uuid RETURNING id::text AS id, slug, status, published_at AS "publishedAt"`;
+      if (!rows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
+      await sql`UPDATE couples SET status = CASE WHEN ${nextStatus} = 'archived' THEN 'archived' WHEN ${nextStatus} = 'published' THEN 'active' ELSE 'onboarding' END, updated_at = now() WHERE id = (SELECT couple_id FROM invitations WHERE id = ${id}::uuid)`;
+      return NextResponse.json({ event: rows[0] });
+    }
     const partnerOne = typeof body.partnerOne === "string" ? body.partnerOne.trim() : "";
     const partnerTwo = typeof body.partnerTwo === "string" ? body.partnerTwo.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
