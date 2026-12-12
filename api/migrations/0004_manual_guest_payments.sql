@@ -9,26 +9,32 @@ CREATE TABLE event_pricing_options (
 );
 CREATE INDEX event_pricing_options_invitation_idx ON event_pricing_options(invitation_id, is_active);
 
-CREATE TABLE guest_payment_records (
+CREATE TABLE guest_payment_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   invitation_id uuid NOT NULL REFERENCES invitations(id) ON DELETE CASCADE,
   guest_id uuid REFERENCES invitation_guests(id) ON DELETE SET NULL,
   pricing_option_id uuid REFERENCES event_pricing_options(id) ON DELETE SET NULL,
   guest_name text NOT NULL,
-  description text,
   amount_due_zmw numeric(12,2) NOT NULL CHECK (amount_due_zmw >= 0),
-  amount_paid_zmw numeric(12,2) NOT NULL DEFAULT 0 CHECK (amount_paid_zmw >= 0),
-  payment_method text CHECK (payment_method IN ('cash','mobile_money','bank_transfer','other')),
-  transaction_reference text,
-  notes text,
-  received_at timestamptz,
-  recorded_by text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (amount_paid_zmw <= amount_due_zmw)
+  UNIQUE (invitation_id, guest_id)
 );
-CREATE INDEX guest_payment_records_event_idx ON guest_payment_records(invitation_id, created_at DESC);
-CREATE INDEX guest_payment_records_guest_idx ON guest_payment_records(guest_id);
+CREATE INDEX guest_payment_accounts_event_idx ON guest_payment_accounts(invitation_id, created_at DESC);
+
+CREATE TABLE guest_payment_records (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  account_id uuid NOT NULL REFERENCES guest_payment_accounts(id) ON DELETE RESTRICT,
+  amount_zmw numeric(12,2) NOT NULL CHECK (amount_zmw > 0),
+  payment_method text NOT NULL CHECK (payment_method IN ('cash','mobile_money','bank_transfer','other','lipila')),
+  transaction_reference text,
+  notes text,
+  status text NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed','reversed')),
+  received_at timestamptz NOT NULL DEFAULT now(),
+  recorded_by text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX guest_payment_records_account_idx ON guest_payment_records(account_id, received_at DESC);
 
 CREATE TABLE financial_ledger_entries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
