@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 
-type Step = "details" | "invitation";
+type Step = "details" | "invitation" | "preview";
 
 export function EventWorkspaceNav({ eventId, active }: { eventId: string; active: Step }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const items = [
     { key: "details", label: "Event details", hint: "Couple, date & venues", href: `/admin/events/${eventId}`, step: "01" },
     { key: "invitation", label: "Invitation studio", hint: "Design & guest content", href: `/admin/events/${eventId}/invitation`, step: "02" },
+    { key: "preview", label: "Preview", hint: "Review saved invitation", href: `/admin/events/${eventId}/preview`, step: "03" },
   ] as const;
   const current = items.find((item) => item.key === active)!;
 
@@ -67,7 +68,7 @@ export function EventWorkspaceNav({ eventId, active }: { eventId: string; active
       </div>
       <div className="mt-2 hidden flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#f0eaf0] px-3 pt-3 text-xs text-[#aa9daa] sm:flex">
         <span className="font-semibold text-[#765179]">Next steps</span>
-        <span>03 Preview</span><span>04 Publish</span><span>05 Guest RSVPs</span>
+        <span>04 Publish</span><span>05 Guest RSVPs</span>
         <span className="ml-auto">Coming in the next stages</span>
       </div>
     </nav>
