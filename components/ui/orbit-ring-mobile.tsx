@@ -13,6 +13,7 @@ const CSS = `
 .mor .world{position:absolute;inset:0;transform-style:preserve-3d}
 .mor .halo{position:absolute;left:50%;bottom:0;width:88%;aspect-ratio:1/1;translate:-50% 14%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,248,.95) 0%,rgba(245,217,224,.7) 42%,rgba(245,217,224,0) 70%)}
 .mor .couple{position:absolute;left:50%;bottom:0;width:80%;translate:-50% 0;max-width:none;filter:drop-shadow(0 18px 24px rgba(91,33,96,.22))}
+.mor .ground{position:absolute;left:50%;bottom:0;width:70%;height:14px;translate:-50% 50%;border-radius:50%;background:radial-gradient(ellipse,rgba(91,33,96,.28) 0%,rgba(91,33,96,0) 72%)}
 .mor .ringwrap{position:absolute;left:50%;bottom:58%;width:0;height:0;transform-style:preserve-3d}
 /* Small, to one side — flat 2D overlay outside the ring's 3D/perspective context so it isn't magnified or displaced by it. */
 .mor .phone-slot{position:absolute;z-index:5;left:86%;bottom:-9%;width:24%;translate:-50% 0;transform:rotate(8deg);filter:drop-shadow(0 14px 18px rgba(45,20,49,.4))}
@@ -131,6 +132,7 @@ export function OrbitRingMobile({
       <style>{CSS}</style>
       <div className="world">
         <span className="halo" />
+        <span className="ground" />
         <img className="couple" src={heroImage} alt={heroImageAlt} onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
         <div className="ringwrap">
           <div className="orb">
