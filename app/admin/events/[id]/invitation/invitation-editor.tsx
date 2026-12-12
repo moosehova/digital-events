@@ -10,7 +10,7 @@ type GiftDetails = { message?: string; accountName?: string; accountNumber?: str
 type EventData = {
   id: string; slug: string; title: string | null; partnerOne: string; partnerTwo: string;
   eventDate: string; theme: string; status: string; ceremonyName: string | null;
-  ceremonyAddress: string | null; receptionName: string | null; receptionAddress: string | null;
+  ceremonyAddress: string | null; receptionName: string | null; receptionAddress: string | null; email: string; phone: string | null;
   mapUrl: string | null; story: string | null; programme: ProgrammeItem[] | null;
   giftDetails: GiftDetails | null; musicUrl: string | null;
 };
