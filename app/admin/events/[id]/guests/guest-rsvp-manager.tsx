@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { EventWorkspaceNav } from "@/components/admin/event-workspace-nav";
 
 type Guest = { id: string; fullName: string; email: string | null; phone: string | null; inviteCode: string; maxGuests: number; response?: string | null; guestCount?: number | null; respondedAt?: string | null };
 type Reply = { id: string; guestName: string; response: "accepted" | "declined" | "maybe"; guestCount: number; message: string | null; submittedAt: string; guestId: string | null };
@@ -86,10 +84,12 @@ export function GuestRsvpManager({ eventId }: { eventId: string }) {
     const a = document.createElement("a"); a.href = url; a.download = `guest-list-${guestData.event.slug}.csv`; a.click(); URL.revokeObjectURL(url);
   }
 
-  return <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
-    <header className="border-b border-[#eee7ee] bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8"><div><p className="text-sm font-bold tracking-wide">DIGITAL EVENTS</p><p className="text-xs text-[#988898]">Guest invitation management</p></div><Link href={`/admin/events/${eventId}/preview`} className="rounded-xl border border-[#eadfea] px-4 py-2 text-sm font-semibold text-[#765179]">← Back to preview</Link></div></header>
-    <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-      <EventWorkspaceNav eventId={eventId} active="guests" />
+  return <main className="min-h-screen bg-[#f8f6f8] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
+    <div className="mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-9">
+      <div className="mb-7 flex flex-col gap-4 rounded-3xl border border-[#eadfea] bg-white p-5 shadow-[0_4px_20px_rgba(45,20,49,0.035)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#956d97]">Guest responses <span className="mx-1 text-[#d8cbd9]">/</span> Step 04</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">Guest management</h1><p className="mt-1.5 text-sm text-[#887a88]">{rsvps?.event.title || (rsvps ? `${rsvps.event.partnerOne} & ${rsvps.event.partnerTwo}` : "Manage invitations and attendance")}</p></div>
+        <button onClick={() => void load()} disabled={loading} className="rounded-xl border border-[#e8dfe8] bg-white px-4 py-2.5 text-sm font-semibold text-[#765179] transition hover:bg-[#fbf8fb] disabled:opacity-50">↻ Refresh data</button>
+      </div>
       {loading && <p className="py-16 text-center text-sm text-[#887a88]">Loading guest list…</p>}
       {!loading && error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}<button onClick={() => void load()} className="ml-3 font-semibold underline">Try again</button></div>}
       {!loading && rsvps && guestData && <>
