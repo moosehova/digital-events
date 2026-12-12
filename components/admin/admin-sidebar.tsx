@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  LayoutDashboard, CalendarDays, Users, Settings, LogOut,
+  LayoutDashboard, CalendarDays, Users, LogOut,
   ChevronLeft, Menu, X, Heart, Palette, Eye, ClipboardList,
 } from "lucide-react";
 import { AdminSignOut } from "@/app/admin/sign-out";
@@ -69,7 +69,6 @@ export function AdminSidebar() {
       </div>
       <nav aria-label="Admin navigation" className="flex-1">{nav()}</nav>
       <div className="border-t border-[#f0eaf0] pt-4">
-        <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#806f80]"><Settings size={18}/><span className={collapsed ? "md:hidden" : ""}>Settings</span><span className={`ml-auto text-[10px] text-[#b3a5b3] ${collapsed ? "md:hidden" : ""}`}>Soon</span></div>
         <div className="mt-1 flex items-center gap-3 px-3 py-2"><LogOut size={17} className="text-[#806f80]"/><div className={collapsed ? "md:hidden" : ""}><AdminSignOut/></div></div>
       </div>
     </aside>
