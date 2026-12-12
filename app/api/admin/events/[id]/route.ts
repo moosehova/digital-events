@@ -13,7 +13,7 @@ async function requireAdmin() {
 }
 
 function toStoredEventDate(value: string) {
-  const hasOffset = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(value);
+  const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
   const normalized = hasOffset ? value : `${value}+02:00`;
   const date = new Date(normalized);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
