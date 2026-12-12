@@ -37,7 +37,7 @@ export function EventWorkspaceNav({ eventId, active }: { eventId: string; active
         {items.map((item) => {
           const selected = active === item.key;
           return (
-            <Link key={item.key} href={item.href} aria-current={selected ? "step" : undefined}
+            <Link key={item.key} href={item.href} prefetch={true} aria-current={selected ? "step" : undefined}
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-4 py-3 transition ${selected ? "bg-[#512653] text-white" : "text-[#765179] hover:bg-[#faf6fa]"}`}>
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${selected ? "bg-white/15 text-white" : "bg-[#f3edf3] text-[#765179]"}`}>{item.step}</span>
@@ -55,7 +55,7 @@ export function EventWorkspaceNav({ eventId, active }: { eventId: string; active
         {items.map((item) => {
           const selected = active === item.key;
           return (
-            <Link key={item.key} href={item.href} aria-current={selected ? "step" : undefined}
+            <Link key={item.key} href={item.href} prefetch={true} aria-current={selected ? "step" : undefined}
               className={`flex items-center gap-3 rounded-xl px-4 py-3 transition ${selected ? "bg-[#512653] text-white shadow-sm" : "text-[#765179] hover:bg-[#faf6fa]"}`}>
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${selected ? "bg-white/15 text-white" : "bg-[#f3edf3] text-[#765179]"}`}>{item.step}</span>
               <span className="min-w-0 text-left">
