@@ -130,7 +130,8 @@ export function InvitationEditor({ eventId }: { eventId: string }) {
         <div><p className="text-sm font-bold tracking-wide">DIGITAL EVENTS</p><p className="text-xs text-[#988898]">Invitation editor</p></div>
         <Link href={`/admin/events/${eventId}`} className="rounded-xl border border-[#eadfea] px-4 py-2 text-sm font-semibold text-[#765179]">← Event details</Link>
       </div></header>
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">\n        <EventWorkspaceNav eventId={eventId} active="invitation" />
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+        <EventWorkspaceNav eventId={eventId} active="invitation" />
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="text-xs font-bold tracking-[0.2em] text-[#956d97]">INVITATION STUDIO · DRAFT</p><h1 className="mt-2 text-3xl font-semibold">Create their invitation</h1><p className="mt-2 text-sm text-[#887a88]">{event.partnerOne} & {event.partnerTwo}</p></div>
           <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">Not published</span>
