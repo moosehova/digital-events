@@ -10,8 +10,9 @@ const allowedThemes = new Set(["royal", "ivory", "emerald", "chitenge", "blush",
 
 async function requireAdmin() {
   const session = await createAuth().api.getSession({ headers: await headers() });
-  const role = (session?.user as (typeof session.user & { role?: string }) | undefined)?.role;
-  if (!session || role !== "admin") return null;
+  if (!session) return null;
+  const role = (session.user as typeof session.user & { role?: string }).role;
+  if (role !== "admin") return null;
   return session;
 }
 
