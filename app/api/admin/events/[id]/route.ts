@@ -12,6 +12,13 @@ async function requireAdmin() {
   return (session.user as typeof session.user & { role?: string }).role === "admin";
 }
 
+function toStoredEventDate(value: string) {
+  const hasOffset = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(value);
+  const normalized = hasOffset ? value : `${value}+02:00`;
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 function database() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Database connection is not configured.");
@@ -84,7 +91,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       ? body.giftDetails
       : {};
 
-    if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || Number.isNaN(Date.parse(eventDate))) {
+    if (!partnerOne || !partnerTwo || !email || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || !toStoredEventDate(eventDate)) {
       return NextResponse.json({ error: "Enter both partner names, a valid contact email and a valid wedding date." }, { status: 400 });
     }
     if (!["royal", "ivory", "emerald", "chitenge", "blush", "sage"].includes(theme)) {
@@ -105,7 +112,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       )
       UPDATE invitations
       SET partner_one = ${partnerOne}, partner_two = ${partnerTwo},
-          title = ${title || null}, event_date = ${new Date(eventDate).toISOString()},
+          title = ${title || null}, event_date = ${toStoredEventDate(eventDate)},
           theme_id = ${theme}, ceremony_name = ${ceremonyName},
           ceremony_address = ${ceremonyAddress}, reception_name = ${receptionName},
           reception_address = ${receptionAddress}, map_url = ${mapUrl},
