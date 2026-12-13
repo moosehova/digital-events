@@ -54,6 +54,31 @@ export async function requireEventAccess(invitationId: string): Promise<AccessCo
   return (await hasEventAccess(context, invitationId)) ? context : null;
 }
 
+export type Destination = "/login" | "/admin" | "/couple" | "/couple/onboarding";
+
+/**
+ * Where a signed-in visitor should land right now -- the single source of truth for
+ * /admin, /couple and /couple/onboarding's own guards. Before this existed, each page
+ * decided independently where a non-matching session should go (/admin sent anyone
+ * who wasn't "admin" to /couple; /couple sent anyone who wasn't "couple" to /admin),
+ * which stranded a freshly registered, verified account at /login: its role stays
+ * "user" until onboarding completes, so requireSession() returns null for it and both
+ * pages' "no session" branch fired, with no way forward. "user" was always meant as a
+ * real pre-onboarding state, not a routing dead end, so this resolves it from the
+ * couple_members table itself -- the same table that already decides event access --
+ * rather than from the (possibly stale) role field.
+ */
+export async function resolveDestination(): Promise<Destination> {
+  const session = await createAuth().api.getSession({ headers: await headers() });
+  if (!session) return "/login";
+  if (!session.user.emailVerified) return "/login";
+  const role = (session.user as typeof session.user & { role?: string }).role;
+  if (role === "admin") return "/admin";
+  const sql = database();
+  const rows = await sql`SELECT 1 FROM couple_members WHERE user_id = ${session.user.id} AND status = 'active' LIMIT 1`;
+  return rows.length ? "/couple" : "/couple/onboarding";
+}
+
 export const tierRank: Record<string, number> = { none: 0, basic: 1, standard: 2, premium: 3 };
 
 /** True if the event's package tier meets or exceeds the given minimum. 'none' (not yet purchased) meets nothing. */

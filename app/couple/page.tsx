@@ -1,14 +1,13 @@
 import { redirect } from "next/navigation";
-import { requireSession } from "@/app/lib/access";
+import { resolveDestination } from "@/app/lib/access";
 import { CoupleDashboard } from "./couple-dashboard";
 import { AdminSignOut } from "@/app/admin/sign-out";
 
 export const dynamic = "force-dynamic";
 
 export default async function CouplePage() {
-  const session = await requireSession();
-  if (!session) redirect("/login");
-  if (session.role !== "couple") redirect("/admin");
+  const destination = await resolveDestination();
+  if (destination !== "/couple") redirect(destination);
   return (
     <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
       <header className="border-b border-[#eee7ee] bg-white">

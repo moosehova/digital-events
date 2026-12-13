@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { requireSession } from "@/app/lib/access";
+import { resolveDestination } from "@/app/lib/access";
 import { AdminSignOut } from "./sign-out";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +14,8 @@ const items = [
 ];
 
 export default async function AdminPage() {
-  const session = await requireSession();
-  if (!session) redirect("/login");
-  if (session.role !== "admin") redirect("/couple");
+  const destination = await resolveDestination();
+  if (destination !== "/admin") redirect(destination);
 
   return (
     <main className="min-h-screen bg-[#f7f4f7] font-['Manrope',system-ui,sans-serif] text-[#2d1431]">
