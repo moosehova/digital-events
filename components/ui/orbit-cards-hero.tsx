@@ -284,9 +284,9 @@ const lines = (s: string) => s.split("\n").map((l, i) => (<span key={i}>{i > 0 &
 
 export function OrbitHero({
   brand = "Digital Events",
-  titleLine1 = "Wedding invites,",
-  titleLine2 = "made unforgettable.",
-  subtitle = "Beautiful digital wedding cards with RSVPs, maps and countdowns —\nshared on WhatsApp in seconds.",
+  titleLine1 = "An invitation,",
+  titleLine2 = "beautifully yours.",
+  subtitle = "Create your digital wedding invitation, share it with guests, and manage\nRSVPs — all in one place, shared on WhatsApp in seconds.",
   primaryCta = "Create your card",
   secondaryCta = "See a sample",
   ringSeconds = 46,

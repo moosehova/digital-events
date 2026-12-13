@@ -83,6 +83,9 @@ export function EventBilling({ invitationId, packageTier, preselectedPackage }: 
       {upgradable.length > 0 && (
         <form onSubmit={checkout} className="mt-4 space-y-3 rounded-xl border border-[#eadfea] bg-[#faf6fa] p-4">
           <p className="text-sm font-semibold text-[#39203c]">Upgrade your package</p>
+          <p className="text-xs leading-5 text-[#a08fa1]">
+            When upgrading, you&apos;ll pay the full price of the new package — your previous payment isn&apos;t deducted. For example, Basic → Premium is a new K950 payment, not a K550 top-up.
+          </p>
           <div className="flex flex-wrap gap-2">
             {upgradable.map((t) => (
               <button key={t.id} type="button" onClick={() => setSelectedTier(t.id)} className={`rounded-xl border px-4 py-2 text-sm font-semibold ${selectedTier === t.id ? "border-[#512653] bg-[#512653] text-white" : "border-[#e8dfe8] bg-white text-[#39203c] hover:bg-[#f8f1f8]"}`}>{t.label} — {t.price}</button>

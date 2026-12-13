@@ -45,12 +45,12 @@ export function MobileHero() {
       <div className="mt-12 text-center">
         <svg className="mx-auto h-4 w-32 text-[#c98aa0]" viewBox="0 0 160 18" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M4 9h52M104 9h52" /><path d="M80 15s-8-4.5-8-9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4.5-8 9-8 9z" fill="currentColor" stroke="none" /></svg>
         <h1 className={`${serif} mt-4 text-[52px] font-medium leading-[0.95] tracking-[-0.02em] text-[#2d1431]`}>
-          Wedding invites,
+          An invitation,
           <br />
-          <em className="font-medium text-[#5b2160]">made unforgettable.</em>
+          <em className="font-medium text-[#5b2160]">beautifully yours.</em>
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-base leading-relaxed text-[#8e7a80]">
-          Beautiful digital wedding cards with RSVPs, maps and countdowns, shared on WhatsApp in seconds.
+          Create your digital wedding invitation, share it with guests, and manage RSVPs — all in one place, shared on WhatsApp in seconds.
         </p>
         <div className="mt-8 flex flex-col gap-3">
           <a href="/register" className={btnPrimary}>Create your card <ArrowRight className="h-4 w-4" /></a>

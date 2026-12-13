@@ -41,7 +41,11 @@ export async function GET() {
           c.display_name AS "coupleName",
           c.email AS "contactEmail",
           c.phone AS "contactPhone",
-          i.created_at AS "createdAt"
+          i.created_at AS "createdAt",
+          (SELECT count(*)::int FROM invitation_guests g WHERE g.invitation_id = i.id AND g.archived_at IS NULL) AS "guestCount",
+          (SELECT count(*)::int FROM rsvps r WHERE r.invitation_id = i.id) AS "rsvpCount",
+          (SELECT count(*)::int FROM rsvps r WHERE r.invitation_id = i.id AND r.response = 'accepted') AS "rsvpAccepted",
+          (SELECT count(*)::int FROM rsvps r WHERE r.invitation_id = i.id AND r.response = 'declined') AS "rsvpDeclined"
         FROM invitations i
         INNER JOIN couples c ON c.id = i.couple_id
         ORDER BY i.event_date ASC
@@ -61,7 +65,11 @@ export async function GET() {
           c.display_name AS "coupleName",
           c.email AS "contactEmail",
           c.phone AS "contactPhone",
-          i.created_at AS "createdAt"
+          i.created_at AS "createdAt",
+          (SELECT count(*)::int FROM invitation_guests g WHERE g.invitation_id = i.id AND g.archived_at IS NULL) AS "guestCount",
+          (SELECT count(*)::int FROM rsvps r WHERE r.invitation_id = i.id) AS "rsvpCount",
+          (SELECT count(*)::int FROM rsvps r WHERE r.invitation_id = i.id AND r.response = 'accepted') AS "rsvpAccepted",
+          (SELECT count(*)::int FROM rsvps r WHERE r.invitation_id = i.id AND r.response = 'declined') AS "rsvpDeclined"
         FROM invitations i
         INNER JOIN couples c ON c.id = i.couple_id
         WHERE i.couple_id = ANY(${access.coupleIds}::uuid[])

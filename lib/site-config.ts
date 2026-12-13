@@ -12,25 +12,40 @@ export const site = {
 export const waLink = (message = "Hi Digital Events! I'd like a digital wedding card.") =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 
+// Feature bullets must match what's actually unlocked per tier (see hasPackageTier() in
+// app/lib/access.ts) -- every paid tier shares the same core invitation/guest/RSVP feature
+// set, and QR check-in is the one thing Premium alone unlocks. Standard is not yet a real
+// functional step up from Basic -- don't invent a benefit (support tier, extra design help,
+// etc.) that isn't actually delivered anywhere in the product. Keep its description honest
+// about that until it has a genuine differentiator; see the comment on `comparisonRows`.
 export const plans = [
   { name: "Basic", price: "K400", blurb: "A beautiful digital invitation with all the essentials.", features: [
     "Personalised digital wedding invitation", "Choose from our invitation themes",
     "Wedding date, time and venue details", "Venue map and directions",
-    "Guest RSVP collection", "Shareable invitation link",
+    "Personal invitation link for each guest", "Guest RSVP collection and management",
   ]},
-  { name: "Standard", price: "K600", popular: true, blurb: "More ways to make your invitation personal.", features: [
-    "Everything in Basic", "Personal invitation links for each guest",
-    "Guest list and RSVP management", "Wedding programme",
-    "Gift information section", "Music integration",
+  { name: "Standard", price: "K600", blurb: "The same complete invitation as Basic — for couples who'd like to contribute a little more.", features: [
+    "Everything in Basic", "No additional features at this time",
   ]},
-  { name: "Premium", price: "K950", blurb: "The complete digital wedding experience.", features: [
-    "Everything in Standard", "Premium invitation presentation",
-    "QR-code guest check-in", "Guest attendance tracking", "Priority assistance",
+  { name: "Premium", price: "K950", blurb: "Everything in Basic, plus check-in on the day.", features: [
+    "Everything in Basic", "QR-code guest check-in at your event", "Live guest attendance tracking",
   ]},
   { name: "Custom Package", price: "Let's talk", custom: true, blurb: "A package shaped around your wedding.", features: [
     "Tell us what you have in mind", "Choose the features you need",
     "Personalised package and quotation", "Options for unique wedding requirements",
   ]},
+];
+
+// One row per feature, mapped against the three real tiers, for the pricing comparison
+// table. Keep this in sync with `plans` above and with hasPackageTier()'s actual gates.
+// Standard and Basic are deliberately identical here -- there is no real differentiator
+// yet, and the table must describe actual entitlements, not an aspirational one.
+export const comparisonRows: { feature: string; basic: boolean; standard: boolean; premium: boolean }[] = [
+  { feature: "Personalised digital invitation, all six themes", basic: true, standard: true, premium: true },
+  { feature: "Venue map, countdown and wedding details", basic: true, standard: true, premium: true },
+  { feature: "Personal invitation link for every guest", basic: true, standard: true, premium: true },
+  { feature: "Guest list and RSVP management", basic: true, standard: true, premium: true },
+  { feature: "QR-code check-in on the day", basic: false, standard: false, premium: true },
 ];
 
 // Authoritative, numeric prices for billing — never trust a client-supplied amount.

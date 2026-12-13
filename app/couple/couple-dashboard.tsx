@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { EventBilling } from "./event-billing";
+import { WeddingProgress } from "./wedding-progress";
 
 const ALLOWED_PACKAGES = new Set(["basic", "standard", "premium"]);
 
@@ -16,6 +17,10 @@ type EventRow = {
   eventDate: string;
   status: string;
   packageTier: string;
+  guestCount: number;
+  rsvpCount: number;
+  rsvpAccepted: number;
+  rsvpDeclined: number;
 };
 
 const links = [
@@ -23,7 +28,7 @@ const links = [
   { label: "Invitation design", suffix: "/invitation" },
   { label: "Guests & RSVPs", suffix: "/guests" },
   { label: "Check-in", suffix: "/checkin" },
-  { label: "Preview", suffix: "/preview" },
+  { label: "Preview — free, before you pay", suffix: "/preview" },
 ];
 
 export function CoupleDashboard() {
@@ -80,6 +85,23 @@ export function CoupleDashboard() {
             {links.map((link) => (
               <Link key={link.label} href={`/admin/events/${event.id}${link.suffix}`} className="rounded-xl border border-[#eadfea] px-4 py-2 text-sm font-semibold text-[#765179] hover:bg-[#faf6fa]">{link.label}</Link>
             ))}
+          </div>
+          <div className="mt-5">
+            <WeddingProgress event={event} />
+          </div>
+          <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+            <div className="rounded-xl border border-[#eee7ee] py-4">
+              <p className="text-2xl font-semibold text-[#2d1431]">{event.guestCount}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#b2a4b1]">Invited</p>
+            </div>
+            <div className="rounded-xl border border-[#eee7ee] py-4">
+              <p className="text-2xl font-semibold text-emerald-700">{event.rsvpAccepted}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#b2a4b1]">Attending</p>
+            </div>
+            <div className="rounded-xl border border-[#eee7ee] py-4">
+              <p className="text-2xl font-semibold text-[#765179]">{Math.max(event.guestCount - event.rsvpAccepted - event.rsvpDeclined, 0)}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#b2a4b1]">Pending</p>
+            </div>
           </div>
           <div className="mt-5">
             <EventBilling invitationId={event.id} packageTier={event.packageTier} preselectedPackage={preselectedPackage} />

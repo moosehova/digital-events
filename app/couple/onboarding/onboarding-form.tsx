@@ -93,7 +93,7 @@ export function OnboardingForm({ inviteToken, selectedPackage }: { inviteToken: 
       <p className="mt-3 text-sm leading-6 text-[#806f80]">You can change all of this later.</p>
       {selectedPackage && (
         <p className="mt-3 rounded-xl border border-[#eadfea] bg-[#faf6fa] px-4 py-3 text-sm text-[#765179]">
-          You selected the <strong className="capitalize">{selectedPackage}</strong> package. You&apos;ll pay for it right after creating your wedding.
+          You selected the <strong className="capitalize">{selectedPackage}</strong> package. You can preview your invitation for free first — you&apos;ll only pay when you&apos;re ready to publish it.
         </p>
       )}
       <div className="mt-6 space-y-4">
