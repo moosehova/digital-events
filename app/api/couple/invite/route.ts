@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { requireSession } from "@/app/lib/access";
+import { emailLayout, sendEmail } from "@/app/lib/email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,27 +39,22 @@ export async function POST(request: Request) {
       VALUES (${coupleId}::uuid, ${email}, ${token}, ${access.userId})
     `;
 
-    const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.CONTACT_FROM_EMAIL;
     const baseUrl = process.env.BETTER_AUTH_URL || "https://digital-events.moosehova.workers.dev";
     const registerUrl = `${baseUrl}/register?invite=${token}`;
-    if (!apiKey || !from) {
-      console.error("Partner invite email is not configured. Set RESEND_API_KEY and CONTACT_FROM_EMAIL.");
-      return NextResponse.json({ error: "Invites are temporarily unavailable. Please try again later." }, { status: 503 });
-    }
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: `You're invited to manage ${couple[0].displayName}'s wedding on Digital Events`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#2d1431"><h2 style="color:#5b2160">You've been invited</h2><p>${access.email} invited you to help manage <strong>${couple[0].displayName}</strong>'s wedding on Digital Events — with full access to guests, invitations, payments and check-in.</p><p style="margin:28px 0"><a href="${registerUrl}" style="background:#512653;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">Accept invitation</a></p></div>`,
+    const result = await sendEmail({
+      to: email,
+      subject: `You're invited to manage ${couple[0].displayName}'s wedding on Digital Events`,
+      html: emailLayout({
+        preheader: `${access.email} invited you to help manage ${couple[0].displayName}'s wedding.`,
+        heading: "You've been invited",
+        bodyHtml: `<p>${access.email} invited you to help manage <strong>${couple[0].displayName}</strong>'s wedding on Digital Events — with full access to guests, invitations, payments and check-in.</p>`,
+        buttonLabel: "Accept invitation",
+        buttonUrl: registerUrl,
       }),
     });
-    if (!response.ok) {
-      console.error("Partner invite email send failed:", response.status, await response.text());
-      return NextResponse.json({ error: "Could not send the invite email. Please try again." }, { status: 502 });
+    if (!result.ok) {
+      console.error("Partner invite email send failed:", result.error);
+      return NextResponse.json({ error: result.error?.startsWith("Email sending is not configured") ? "Invites are temporarily unavailable. Please try again later." : "Could not send the invite email. Please try again." }, { status: result.error?.startsWith("Email sending is not configured") ? 503 : 502 });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {

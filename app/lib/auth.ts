@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
 import { authSchema } from "./auth-schema";
+import { emailLayout, sendEmail } from "./email";
 
 function requiredEnv(name: string): string {
   const value = process.env[name];
@@ -60,25 +61,25 @@ export function createAuth() {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
-        const apiKey = process.env.RESEND_API_KEY;
-        const from = process.env.CONTACT_FROM_EMAIL;
-        if (!apiKey || !from) {
-          console.error("Verification email is not configured. Set RESEND_API_KEY and CONTACT_FROM_EMAIL.");
-          return;
-        }
-        const response = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from,
-            to: [user.email],
-            subject: "Verify your Digital Events account",
-            html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#2d1431"><h2 style="color:#5b2160">Confirm your email</h2><p>Click the button below to verify your email and sign in to Digital Events.</p><p style="margin:28px 0"><a href="${url}" style="background:#512653;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">Verify my email</a></p><p style="color:#8e7a80;font-size:13px">If the button doesn't work, copy and paste this link: ${url}</p></div>`,
+        const callbackURL = new URL(url).searchParams.get("callbackURL") || "";
+        const isPartnerInvite = callbackURL.includes("invite=");
+        const result = await sendEmail({
+          to: user.email,
+          subject: isPartnerInvite ? "Confirm your email to join a wedding on Digital Events" : "Verify your Digital Events account",
+          html: emailLayout({
+            preheader: isPartnerInvite
+              ? "Confirm your email to accept your wedding invitation on Digital Events."
+              : "Confirm your email to start managing your wedding on Digital Events.",
+            heading: isPartnerInvite ? "You're invited to join a wedding" : "Confirm your email",
+            bodyHtml: isPartnerInvite
+              ? "<p>Someone has invited you to help manage their wedding on Digital Events. Confirm your email to accept the invitation and get full access to guests, invitations, payments and check-in.</p>"
+              : "<p>Click the button below to verify your email and sign in to Digital Events.</p>",
+            buttonLabel: "Verify my email",
+            buttonUrl: url,
+            footnote: "If you didn't expect this email, you can safely ignore it.",
           }),
         });
-        if (!response.ok) {
-          console.error("Verification email send failed:", response.status, await response.text());
-        }
+        if (!result.ok) console.error("Verification email send failed:", result.error);
       },
     },
     advanced: {
