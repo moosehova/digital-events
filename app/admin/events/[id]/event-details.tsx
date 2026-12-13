@@ -11,7 +11,7 @@ type EventData = {
   receptionName: string | null; receptionAddress: string | null;
   mapUrl: string | null; story: string | null; publishedAt: string | null;
   createdAt: string; updatedAt: string; coupleId: string; coupleName: string;
-  email: string; phone: string | null; coupleStatus: string; packageTier: string;
+  email: string; phone: string | null; coupleStatus: string; packageTier: string; isAdmin: boolean;
 };
 
 const packages = [
@@ -159,10 +159,14 @@ export function EventDetails({ eventId }: { eventId: string }) {
             <div className="px-6 py-4 sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Invitation link</p><p className="mt-1.5 truncate text-sm font-semibold text-[#765179]">{event.slug}</p></div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f0eaf0] px-6 py-4 sm:px-7">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Package</p><p className="mt-1 text-xs text-[#988898]">Premium unlocks QR check-in at the venue.</p></div>
-            <select disabled={packageSaving} value={event.packageTier} onChange={(e) => changePackage(e.target.value)} className="rounded-xl border border-[#e8dfe8] bg-white px-3 py-2 text-sm font-semibold text-[#39203c] outline-none focus:border-[#956d97] disabled:opacity-60">
-              {packages.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </select>
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a08fa1]">Package</p><p className="mt-1 text-xs text-[#988898]">{event.isAdmin ? "Premium unlocks QR check-in at the venue." : "Contact Digital Events to change your package."}</p></div>
+            {event.isAdmin ? (
+              <select disabled={packageSaving} value={event.packageTier} onChange={(e) => changePackage(e.target.value)} className="rounded-xl border border-[#e8dfe8] bg-white px-3 py-2 text-sm font-semibold text-[#39203c] outline-none focus:border-[#956d97] disabled:opacity-60">
+                {packages.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+            ) : (
+              <span className="rounded-xl border border-[#e8dfe8] bg-[#faf6fa] px-3 py-2 text-sm font-semibold capitalize text-[#39203c]">{event.packageTier}</span>
+            )}
           </div>
         </section>
 

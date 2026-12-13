@@ -21,7 +21,8 @@ function database() {
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
-    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    const access = await requireEventAccess(id);
+    if (!access) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const sql = database();
     const rows = await sql`
       SELECT i.id::text AS id, i.slug, i.title, i.partner_one AS "partnerOne",
@@ -41,7 +42,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       LIMIT 1
     `;
     if (!rows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
-    return NextResponse.json({ event: rows[0] });
+    return NextResponse.json({ event: { ...rows[0], isAdmin: access.role === "admin" } });
   } catch (error) {
     console.error("Admin event details failed:", error);
     return NextResponse.json({ error: "Could not load event details." }, { status: 500 });
@@ -51,7 +52,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
-    if (!(await requireEventAccess(id))) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    const access = await requireEventAccess(id);
+    if (!access) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     const body = await request.json() as Record<string, unknown>;
     if (Object.keys(body).length === 1 && typeof body.status === "string") {
       const nextStatus = body.status;
@@ -67,6 +69,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       return NextResponse.json({ event: rows[0] });
     }
     if (Object.keys(body).length === 1 && typeof body.packageTier === "string") {
+      if (access.role !== "admin") return NextResponse.json({ error: "Only an administrator can change the package." }, { status: 403 });
       if (!["basic", "standard", "premium"].includes(body.packageTier)) {
         return NextResponse.json({ error: "Choose a valid package." }, { status: 400 });
       }
