@@ -19,7 +19,7 @@ const tiers = [
   { id: "standard", label: "Standard", price: "K600" },
   { id: "premium", label: "Premium", price: "K950" },
 ];
-const tierRank: Record<string, number> = { basic: 0, standard: 1, premium: 2 };
+const tierRank: Record<string, number> = { none: 0, basic: 1, standard: 2, premium: 3 };
 
 export function EventBilling({ invitationId, packageTier }: { invitationId: string; packageTier: string }) {
   const [invoices, setInvoices] = useState<Invoice[] | null>(null);
@@ -71,8 +71,11 @@ export function EventBilling({ invitationId, packageTier }: { invitationId: stri
     <div className="rounded-2xl border border-[#eee7ee] bg-white p-6 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Package &amp; billing</h2>
-        <span className="rounded-full bg-[#faf6fa] px-3 py-1 text-xs font-bold capitalize text-[#765179]">{packageTier}</span>
+        <span className="rounded-full bg-[#faf6fa] px-3 py-1 text-xs font-bold capitalize text-[#765179]">{packageTier === "none" ? "No package yet" : packageTier}</span>
       </div>
+      {packageTier === "none" && (
+        <p className="mt-2 text-sm text-[#887a88]">Choose a package below to unlock your invitation link and start inviting guests.</p>
+      )}
 
       {upgradable.length > 0 && (
         <form onSubmit={checkout} className="mt-4 space-y-3 rounded-xl border border-[#eadfea] bg-[#faf6fa] p-4">

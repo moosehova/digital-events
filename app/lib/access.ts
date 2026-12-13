@@ -54,9 +54,9 @@ export async function requireEventAccess(invitationId: string): Promise<AccessCo
   return (await hasEventAccess(context, invitationId)) ? context : null;
 }
 
-const tierRank: Record<string, number> = { basic: 0, standard: 1, premium: 2 };
+export const tierRank: Record<string, number> = { none: 0, basic: 1, standard: 2, premium: 3 };
 
-/** True if the event's package tier meets or exceeds the given minimum. */
+/** True if the event's package tier meets or exceeds the given minimum. 'none' (not yet purchased) meets nothing. */
 export function hasPackageTier(packageTier: string, minimum: "basic" | "standard" | "premium"): boolean {
-  return (tierRank[packageTier] ?? 0) >= tierRank[minimum];
+  return (tierRank[packageTier] ?? -1) >= tierRank[minimum];
 }

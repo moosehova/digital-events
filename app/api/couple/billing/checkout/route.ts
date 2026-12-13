@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { requireEventAccess } from "@/app/lib/access";
+import { requireEventAccess, tierRank } from "@/app/lib/access";
 import { initiateMobileMoneyCollection, initiateCardCollection } from "@/app/lib/lipila";
 import { packagePrices } from "@/lib/site-config";
 
@@ -38,9 +38,17 @@ export async function POST(request: Request) {
     const amountZmw = packagePrices[packageTier as keyof typeof packagePrices];
     const sql = database();
 
-    const coupleRows = await sql`SELECT couple_id::text AS "coupleId" FROM invitations WHERE id = ${invitationId}::uuid LIMIT 1`;
+    const coupleRows = await sql`SELECT couple_id::text AS "coupleId", package_tier AS "packageTier" FROM invitations WHERE id = ${invitationId}::uuid LIMIT 1`;
     if (!coupleRows.length) return NextResponse.json({ error: "Event not found." }, { status: 404 });
     const coupleId = coupleRows[0].coupleId as string;
+    const currentTier = coupleRows[0].packageTier as string;
+
+    // Never let a couple pay for a tier they already have or exceed — a downgrade or no-op
+    // purchase would charge real money for nothing. This is a server-side check: the UI
+    // already filters these out, but a direct API call must not be able to bypass it.
+    if (tierRank[packageTier] <= tierRank[currentTier]) {
+      return NextResponse.json({ error: `This wedding already has the ${currentTier} package or higher.` }, { status: 409 });
+    }
 
     // Expire stale pending/processing invoices (older than 30 min) so a new attempt isn't blocked forever.
     await sql`

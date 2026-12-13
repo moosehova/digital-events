@@ -15,6 +15,7 @@ type EventData = {
 };
 
 const packages = [
+  { id: "none", label: "No package (unpaid)" },
   { id: "basic", label: "Basic" }, { id: "standard", label: "Standard" }, { id: "premium", label: "Premium" },
 ];
 
@@ -165,7 +166,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 {packages.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
             ) : (
-              <span className="rounded-xl border border-[#e8dfe8] bg-[#faf6fa] px-3 py-2 text-sm font-semibold capitalize text-[#39203c]">{event.packageTier}</span>
+              <span className="rounded-xl border border-[#e8dfe8] bg-[#faf6fa] px-3 py-2 text-sm font-semibold capitalize text-[#39203c]">{event.packageTier === "none" ? "No package" : event.packageTier}</span>
             )}
           </div>
         </section>

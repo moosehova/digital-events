@@ -7,7 +7,8 @@ function database() {
   return neon(url);
 }
 
-const TIER_RANK: Record<string, number> = { basic: 0, standard: 1, premium: 2 };
+// Keep in sync with app/lib/access.ts's tierRank. 'none' (never purchased) ranks below every paid tier.
+const TIER_RANK: Record<string, number> = { none: 0, basic: 1, standard: 2, premium: 3 };
 
 // The ONLY function that marks a subscription invoice paid and flips a wedding's
 // package_tier as a result of a payment. Safe to call more than once for the same
@@ -48,7 +49,7 @@ export async function activateInvoice(invoiceId: string): Promise<{ invitationId
   const tierRows = await sql`
     UPDATE invitations SET package_tier = ${packageTier}, updated_at = now()
     WHERE id = ${invitationId}::uuid
-      AND CASE package_tier WHEN 'basic' THEN 0 WHEN 'standard' THEN 1 WHEN 'premium' THEN 2 ELSE -1 END
+      AND CASE package_tier WHEN 'none' THEN 0 WHEN 'basic' THEN 1 WHEN 'standard' THEN 2 WHEN 'premium' THEN 3 ELSE -1 END
         < ${TIER_RANK[packageTier] ?? -1}
     RETURNING package_tier AS "packageTier"
   `;

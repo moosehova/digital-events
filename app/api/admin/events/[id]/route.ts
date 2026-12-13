@@ -70,7 +70,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
     if (Object.keys(body).length === 1 && typeof body.packageTier === "string") {
       if (access.role !== "admin") return NextResponse.json({ error: "Only an administrator can change the package." }, { status: 403 });
-      if (!["basic", "standard", "premium"].includes(body.packageTier)) {
+      if (!["none", "basic", "standard", "premium"].includes(body.packageTier)) {
         return NextResponse.json({ error: "Choose a valid package." }, { status: 400 });
       }
       const sql = database();
