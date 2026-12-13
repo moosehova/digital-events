@@ -35,6 +35,10 @@ export function MobileHero() {
           {[[ "Wedding cards", "#cards" ], [ "How it works", "#how" ], [ "Designs", "#designs" ], [ "Pricing", "#pricing" ], [ "Contact", "#contact" ]].map(([label, href]) => (
             <a key={href} href={href} onClick={closeMenu} className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold text-[#4a2a4e] transition hover:bg-[#f3e2e6]">{label}</a>
           ))}
+          <div className="mt-2 flex flex-col gap-2 border-t border-[#ecd6db] pt-2">
+            <a href="/login" onClick={closeMenu} className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold text-[#4a2a4e] transition hover:bg-[#f3e2e6]">Sign in</a>
+            <a href="/register" onClick={closeMenu} className="flex min-h-12 items-center justify-center rounded-xl bg-[#5b2160] px-4 text-sm font-semibold text-white transition hover:bg-[#431747]">Create your wedding</a>
+          </div>
         </nav>
       )}
 
@@ -49,7 +53,7 @@ export function MobileHero() {
           Beautiful digital wedding cards with RSVPs, maps and countdowns, shared on WhatsApp in seconds.
         </p>
         <div className="mt-8 flex flex-col gap-3">
-          <a href="#pricing" className={btnPrimary}>Create your card <ArrowRight className="h-4 w-4" /></a>
+          <a href="/register" className={btnPrimary}>Create your card <ArrowRight className="h-4 w-4" /></a>
           <a href="#designs" className={btnGhost}>See the designs</a>
         </div>
       </div>

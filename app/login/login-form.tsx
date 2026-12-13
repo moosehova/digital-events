@@ -35,7 +35,7 @@ export function LoginForm() {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <label htmlFor="email" className="mb-2 block text-sm font-semibold text-[#49334b]">Email address</label>
-        <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourcompany.com" className="h-13 w-full rounded-xl border border-[#e8dfe7] bg-white px-4 text-sm outline-none transition placeholder:text-[#b5a8b4] focus:border-[#86578a] focus:ring-4 focus:ring-[#86578a]/10" />
+        <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="h-13 w-full rounded-xl border border-[#e8dfe7] bg-white px-4 text-sm outline-none transition placeholder:text-[#b5a8b4] focus:border-[#86578a] focus:ring-4 focus:ring-[#86578a]/10" />
       </div>
       <div>
         <div className="mb-2 flex items-center justify-between">

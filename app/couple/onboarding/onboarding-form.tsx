@@ -12,7 +12,7 @@ const themes = [
   { id: "sage", label: "Garden Sage" },
 ];
 
-export function OnboardingForm({ inviteToken }: { inviteToken: string | null }) {
+export function OnboardingForm({ inviteToken, selectedPackage }: { inviteToken: string | null; selectedPackage?: string | null }) {
   const router = useRouter();
   const [loading, setLoading] = useState(Boolean(inviteToken));
   const [error, setError] = useState("");
@@ -59,7 +59,7 @@ export function OnboardingForm({ inviteToken }: { inviteToken: string | null }) 
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not create your wedding.");
-      router.replace("/couple");
+      router.replace(selectedPackage ? `/couple?package=${selectedPackage}` : "/couple");
       router.refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not create your wedding."); setSubmitting(false); }
   }
@@ -91,6 +91,11 @@ export function OnboardingForm({ inviteToken }: { inviteToken: string | null }) 
       <p className="text-sm font-semibold text-[#8a638b]">YOUR WEDDING</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">Tell us about your day</h1>
       <p className="mt-3 text-sm leading-6 text-[#806f80]">You can change all of this later.</p>
+      {selectedPackage && (
+        <p className="mt-3 rounded-xl border border-[#eadfea] bg-[#faf6fa] px-4 py-3 text-sm text-[#765179]">
+          You selected the <strong className="capitalize">{selectedPackage}</strong> package. You&apos;ll pay for it right after creating your wedding.
+        </p>
+      )}
       <div className="mt-6 space-y-4">
         <div>
           <label className="mb-2 block text-sm font-semibold">Partner one</label>

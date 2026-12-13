@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { EventBilling } from "./event-billing";
+
+const ALLOWED_PACKAGES = new Set(["basic", "standard", "premium"]);
 
 type EventRow = {
   id: string;
@@ -24,6 +27,9 @@ const links = [
 ];
 
 export function CoupleDashboard() {
+  const searchParams = useSearchParams();
+  const requestedPackage = searchParams.get("package") || "";
+  const preselectedPackage = ALLOWED_PACKAGES.has(requestedPackage) ? requestedPackage : null;
   const [events, setEvents] = useState<EventRow[] | null>(null);
   const [error, setError] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -76,7 +82,7 @@ export function CoupleDashboard() {
             ))}
           </div>
           <div className="mt-5">
-            <EventBilling invitationId={event.id} packageTier={event.packageTier} />
+            <EventBilling invitationId={event.id} packageTier={event.packageTier} preselectedPackage={preselectedPackage} />
           </div>
         </div>
       ))}

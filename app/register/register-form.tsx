@@ -7,6 +7,8 @@ import { authClient } from "@/app/lib/auth-client";
 export function RegisterForm() {
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("invite") || "";
+  const requestedPackage = searchParams.get("package") || "";
+  const selectedPackage = ["basic", "standard", "premium"].includes(requestedPackage) ? requestedPackage : "";
 
   const [inviteCoupleName, setInviteCoupleName] = useState("");
   const [inviteError, setInviteError] = useState("");
@@ -38,7 +40,11 @@ export function RegisterForm() {
     if (password !== confirm) { setError("The passwords do not match."); return; }
     setLoading(true);
     try {
-      const callbackURL = inviteToken ? `/couple/onboarding?invite=${inviteToken}` : "/couple/onboarding";
+      const callbackParams = new URLSearchParams();
+      if (inviteToken) callbackParams.set("invite", inviteToken);
+      if (selectedPackage) callbackParams.set("package", selectedPackage);
+      const query = callbackParams.toString();
+      const callbackURL = query ? `/couple/onboarding?${query}` : "/couple/onboarding";
       const result = await authClient.signUp.email({ name, email, password, callbackURL });
       if (result.error) { setError(result.error.message || "We couldn't create your account."); return; }
       setSent(true);
@@ -51,12 +57,18 @@ export function RegisterForm() {
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-5 text-sm leading-6 text-emerald-800">
         <p className="font-semibold">Check your email</p>
         <p className="mt-1">We sent a verification link to <strong>{email}</strong>. Click it to confirm your address and sign in.</p>
+        {selectedPackage && <p className="mt-1">Your <strong className="capitalize">{selectedPackage}</strong> package selection will be waiting for you.</p>}
       </div>
     );
   }
 
   return (
     <form onSubmit={submit} className="space-y-5">
+      {selectedPackage && (
+        <p className="rounded-xl border border-[#eadfea] bg-[#faf6fa] px-4 py-3 text-sm text-[#765179]">
+          You&apos;re signing up for the <strong className="capitalize">{selectedPackage}</strong> package. You&apos;ll pay for it securely after creating your wedding.
+        </p>
+      )}
       {inviteToken && (
         inviteError
           ? <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{inviteError}</p>

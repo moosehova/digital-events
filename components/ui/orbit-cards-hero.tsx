@@ -26,7 +26,10 @@ const CSS = `
 .oh .menu a{height:32px;padding:0 15px;border-radius:16px;display:grid;place-items:center;font-size:13.5px;font-weight:500;color:#4a2a4e;white-space:nowrap;transition:background .25s,color .25s}
 .oh .menu a:hover{background:#f3e2e6}
 .oh .menu a.on{background:#5b2160;color:#fff}
-.oh .app{right:84px;top:26px;padding:0 18px;height:40px;border-radius:20px;background:#fffaf8;color:#5b2160;box-shadow:inset 0 0 0 1.5px #5b2160;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s}
+.oh .navRight{right:84px;top:26px;display:flex;align-items:center;gap:16px}
+.oh .signin{padding:0 4px;height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:600;color:#4a2a4e;white-space:nowrap;transition:color .25s}
+.oh .signin:hover{color:#5b2160}
+.oh .app{padding:0 18px;height:40px;border-radius:20px;background:#fffaf8;color:#5b2160;box-shadow:inset 0 0 0 1.5px #5b2160;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s}
 .oh .app:hover{background:#5b2160;color:#fff}
 .oh .app svg,.oh .btn svg{width:13px;height:13px;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .oh .app:hover svg{transform:translate(2px,-2px)}
@@ -253,6 +256,8 @@ export interface OrbitHeroProps {
   activeNav?: number;
   appCta?: string;
   appHref?: string;
+  signInCta?: string;
+  signInHref?: string;
   primaryHref?: string;
   secondaryHref?: string;
   /** Cut-out photo (transparent background) standing inside the ring. */
@@ -293,8 +298,10 @@ export function OrbitHero({
     { label: "Pricing", href: "#pricing" },
   ],
   activeNav = 0,
-  appCta = "WhatsApp us",
-  appHref = "#contact",
+  appCta = "Create your wedding",
+  appHref = "/register",
+  signInCta = "Sign in",
+  signInHref = "/login",
   primaryHref = "#create",
   secondaryHref = "#sample",
   heroImage = HERO_IMG,
@@ -378,7 +385,10 @@ export function OrbitHero({
         {PETALS.map(([x, d, s], i) => (<svg key={i} className="petal" viewBox="0 0 14 18" style={{ left: x, animationDelay: d + "s", animationDuration: s + "s" }}><path d="M7 0C12 4 14 10 7 18 0 10 2 4 7 0z" fill="currentColor" /></svg>))}
         <a className="abs logo in-nav" href="/"><Rings className="" />{brand}</a>
         <nav className="abs menu in-nav">{navLinks.slice(0, 4).map((n, i) => <a key={n.label} href={n.href} className={i === activeNav ? "on" : undefined}>{n.label}</a>)}</nav>
-        <a className="abs app in-nav" href={appHref}>{appCta} <Arrow d="M3 9L9 3M4 3h5v5" /></a>
+        <div className="abs navRight in-nav">
+          <a className="signin" href={signInHref}>{signInCta}</a>
+          <a className="app" href={appHref}>{appCta} <Arrow d="M3 9L9 3M4 3h5v5" /></a>
+        </div>
 
         <svg className="abs flourish" viewBox="0 0 160 18" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M4 9h52M104 9h52" /><path d="M80 15s-8-4.5-8-9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4.5-8 9-8 9z" fill="currentColor" stroke="none" /><circle cx="62" cy="9" r="1.6" fill="currentColor" /><circle cx="98" cy="9" r="1.6" fill="currentColor" /></svg>
         <h1 className="abs h1"><span className="l1">{titleLine1}</span><span className="l2">{titleLine2}</span></h1>

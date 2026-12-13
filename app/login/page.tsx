@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
-  title: "Admin sign in | Digital Events",
+  title: "Sign in | Digital Events",
   robots: { index: false, follow: false },
 };
 
@@ -38,12 +38,12 @@ export default function LoginPage() {
           </div>
           <div className="mx-auto w-full max-w-sm">
             <div className="mb-8">
-              <p className="text-sm font-semibold text-[#8a638b]">ADMINISTRATION</p>
+              <p className="text-sm font-semibold text-[#8a638b]">DIGITAL EVENTS</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight">Welcome back</h2>
-              <p className="mt-3 text-sm leading-6 text-[#806f80]">Sign in to manage your events and invitations.</p>
+              <p className="mt-3 text-sm leading-6 text-[#806f80]">Sign in to manage your wedding, guests and invitations.</p>
             </div>
             <LoginForm />
-            <p className="mt-8 text-center text-xs leading-5 text-[#9a8b99]">Authorised administrators only. Access is monitored and protected.</p>
+            <p className="mt-8 text-center text-xs leading-5 text-[#9a8b99]">Your account is private and protected.</p>
           </div>
         </section>
       </div>

@@ -21,11 +21,14 @@ const tiers = [
 ];
 const tierRank: Record<string, number> = { none: 0, basic: 1, standard: 2, premium: 3 };
 
-export function EventBilling({ invitationId, packageTier }: { invitationId: string; packageTier: string }) {
+export function EventBilling({ invitationId, packageTier, preselectedPackage }: { invitationId: string; packageTier: string; preselectedPackage?: string | null }) {
   const [invoices, setInvoices] = useState<Invoice[] | null>(null);
   const [method, setMethod] = useState<"mobile_money" | "card">("mobile_money");
   const [phone, setPhone] = useState("");
-  const [selectedTier, setSelectedTier] = useState("");
+  // Pre-highlights the tier a visitor picked on the pricing page — a UI convenience only.
+  // It never starts a payment or activates anything by itself; the couple still has to
+  // choose a method, enter a phone number (if applicable) and click "Pay now".
+  const [selectedTier, setSelectedTier] = useState(preselectedPackage || "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");

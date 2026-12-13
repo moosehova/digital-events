@@ -7,14 +7,13 @@ import { Pricing } from "@/components/sections/pricing";
 import { Faq } from "@/components/sections/faq";
 import { ContactCta } from "@/components/sections/contact-cta";
 import { Footer } from "@/components/sections/footer";
-import { waLink } from "@/lib/site-config";
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#f8f0ec] font-['Manrope',system-ui,sans-serif] text-[#2d1431] antialiased">
       <MobileHero />
       <div className="hidden md:block">
-        <OrbitHero appHref={waLink()} primaryHref="#pricing" secondaryHref="#designs" />
+        <OrbitHero primaryHref="/register" secondaryHref="#designs" />
       </div>
       <Features />
       <HowItWorks />

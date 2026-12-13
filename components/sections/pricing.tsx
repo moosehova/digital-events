@@ -27,9 +27,9 @@ export function Pricing() {
                   <span className={p.popular ? "text-white/90" : "text-[#4a2a4e]"}>{f}</span>
                 </li>)}
               </ul>
-              <a href={waLink(p.custom
-                ? "Hi Digital Events! I'd like to request a custom wedding package. Please help me discuss the features and pricing."
-                : `Hi Digital Events! I'm interested in the ${p.name} package at ${p.price} for my wedding.`)}
+              <a href={p.custom
+                ? waLink("Hi Digital Events! I'd like to request a custom wedding package. Please help me discuss the features and pricing.")
+                : `/register?package=${p.name.toLowerCase()}`}
                 className={`mt-9 w-full text-center ${p.popular ? btnGhost + " !bg-white !ring-0" : btnPrimary}`}>
                 {p.custom ? "Request custom package" : `Choose ${p.name}`}
               </a>
