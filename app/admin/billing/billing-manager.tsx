@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+type Summary = {
+  totals: { revenueCollected: string; paidCount: number; pendingAmount: string; pendingCount: number; failedCount: number; refundedAmount: string; refundedCount: number };
+  byPackage: { packageTier: string; count: number; revenue: string }[];
+  distribution: { packageTier: string; count: number }[];
+};
+
 type Invoice = {
   id: string;
   invitationId: string;
@@ -28,15 +34,21 @@ const statusStyles: Record<string, string> = {
 
 export function BillingManager() {
   const [invoices, setInvoices] = useState<Invoice[] | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/admin/billing/invoices", { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not load invoices.");
-      setInvoices(data.invoices);
+      const [invoicesRes, summaryRes] = await Promise.all([
+        fetch("/api/admin/billing/invoices", { cache: "no-store" }),
+        fetch("/api/admin/billing/summary", { cache: "no-store" }),
+      ]);
+      const invoicesData = await invoicesRes.json();
+      const summaryData = await summaryRes.json();
+      if (!invoicesRes.ok) throw new Error(invoicesData.error || "Could not load invoices.");
+      setInvoices(invoicesData.invoices);
+      if (summaryRes.ok) setSummary(summaryData);
     } catch (err) { setError(err instanceof Error ? err.message : "Could not load invoices."); }
   }, []);
 
@@ -57,6 +69,46 @@ export function BillingManager() {
   if (!invoices) return <p className="text-sm text-[#887a88]">Loading…</p>;
 
   return (
+    <div className="space-y-6">
+      {summary && (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#a08fa1]">Revenue collected</p>
+            <p className="mt-2 text-2xl font-semibold text-[#39203c]">K{summary.totals.revenueCollected}</p>
+            <p className="mt-1 text-xs text-[#887a88]">{summary.totals.paidCount} paid</p>
+          </div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#a08fa1]">Pending</p>
+            <p className="mt-2 text-2xl font-semibold text-amber-700">K{summary.totals.pendingAmount}</p>
+            <p className="mt-1 text-xs text-[#887a88]">{summary.totals.pendingCount} invoices</p>
+          </div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#a08fa1]">Failed</p>
+            <p className="mt-2 text-2xl font-semibold text-red-700">{summary.totals.failedCount}</p>
+            <p className="mt-1 text-xs text-[#887a88]">transactions</p>
+          </div>
+          <div className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#a08fa1]">Refunded</p>
+            <p className="mt-2 text-2xl font-semibold text-[#887a88]">K{summary.totals.refundedAmount}</p>
+            <p className="mt-1 text-xs text-[#887a88]">{summary.totals.refundedCount} invoices</p>
+          </div>
+        </div>
+      )}
+
+      {summary && summary.distribution.length > 0 && (
+        <div className="rounded-2xl border border-[#eee7ee] bg-white p-5 shadow-sm">
+          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#a08fa1]">Package distribution — all weddings</p>
+          <div className="flex flex-wrap gap-4">
+            {summary.distribution.map((d) => (
+              <div key={d.packageTier} className="flex items-baseline gap-2">
+                <span className="text-lg font-semibold text-[#39203c]">{d.count}</span>
+                <span className="text-xs capitalize text-[#887a88]">{d.packageTier}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
     <div className="overflow-hidden rounded-2xl border border-[#eee7ee] bg-white shadow-sm">
       {error && <p className="border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <table className="w-full text-left text-sm">
@@ -98,6 +150,7 @@ export function BillingManager() {
           {invoices.length === 0 && <tr><td colSpan={7} className="px-5 py-8 text-center text-sm text-[#a08fa1]">No invoices yet.</td></tr>}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

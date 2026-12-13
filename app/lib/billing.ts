@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { sendReceiptEmail } from "./email";
 
 function database() {
   const url = process.env.DATABASE_URL;
@@ -24,12 +25,14 @@ export async function activateInvoice(invoiceId: string): Promise<{ invitationId
   const paidRows = await sql`
     UPDATE subscription_invoices SET status = 'paid', paid_at = COALESCE(paid_at, now()), updated_at = now()
     WHERE id = ${invoiceId}::uuid AND status != 'paid'
-    RETURNING invitation_id::text AS "invitationId", package_tier AS "packageTier"
+    RETURNING invitation_id::text AS "invitationId", package_tier AS "packageTier",
+      amount_zmw::text AS "amountZmw", currency, method, provider_reference_id AS "providerReferenceId", paid_at AS "paidAt"
   `;
 
   let invitationId: string;
   let packageTier: string;
-  if (paidRows.length) {
+  const justPaid = paidRows.length > 0;
+  if (justPaid) {
     invitationId = paidRows[0].invitationId as string;
     packageTier = paidRows[0].packageTier as string;
   } else {
@@ -53,5 +56,31 @@ export async function activateInvoice(invoiceId: string): Promise<{ invitationId
   if (!upgraded) {
     console.warn(`activateInvoice: invoice ${invoiceId} paid for tier "${packageTier}" but invitation ${invitationId} is already at or above that tier — tier left unchanged.`);
   }
+
+  // Send the receipt exactly once, the moment the invoice is first marked paid — never on a retry/no-op.
+  if (justPaid) {
+    const invoice = paidRows[0] as { amountZmw: string; currency: string; method: string; providerReferenceId: string; paidAt: string };
+    const details = await sql`
+      SELECT c.email AS "coupleEmail", i.partner_one AS "partnerOne", i.partner_two AS "partnerTwo", i.title
+      FROM invitations i JOIN couples c ON c.id = i.couple_id
+      WHERE i.id = ${invitationId}::uuid
+    `;
+    if (details.length) {
+      const d = details[0] as { coupleEmail: string; partnerOne: string; partnerTwo: string; title: string | null };
+      const weddingName = d.title || `${d.partnerOne} & ${d.partnerTwo}`;
+      const result = await sendReceiptEmail({
+        to: d.coupleEmail,
+        weddingName,
+        packageTier,
+        amountZmw: invoice.amountZmw,
+        currency: invoice.currency,
+        method: invoice.method,
+        reference: invoice.providerReferenceId,
+        paidAt: invoice.paidAt,
+      });
+      if (!result.ok) console.error(`activateInvoice: receipt email failed for invoice ${invoiceId}:`, result.error);
+    }
+  }
+
   return { invitationId, packageTier, upgraded };
 }

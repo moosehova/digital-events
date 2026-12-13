@@ -44,6 +44,41 @@ export function emailLayout({ preheader, heading, bodyHtml, buttonLabel, buttonU
 </html>`;
 }
 
+export async function sendReceiptEmail({ to, weddingName, packageTier, amountZmw, currency, method, reference, paidAt }: {
+  to: string;
+  weddingName: string;
+  packageTier: string;
+  amountZmw: string;
+  currency: string;
+  method: string;
+  reference: string;
+  paidAt: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const tierLabel = packageTier.charAt(0).toUpperCase() + packageTier.slice(1);
+  const methodLabel = method === "mobile_money" ? "Mobile Money" : method === "card" ? "Card" : "Manual";
+  const date = new Date(paidAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const rows = [
+    ["Wedding", weddingName],
+    ["Package", `${tierLabel} — ${currency} ${amountZmw}`],
+    ["Payment method", methodLabel],
+    ["Date", date],
+    ["Reference", reference],
+  ];
+  const tableRows = rows.map(([label, value]) => `<tr><td style="padding:6px 0;color:${BRAND.muted};font-family:Arial,sans-serif;font-size:13px;">${label}</td><td style="padding:6px 0;text-align:right;color:${BRAND.ink};font-family:Arial,sans-serif;font-size:13px;font-weight:600;">${value}</td></tr>`).join("");
+  return sendEmail({
+    to,
+    subject: `Payment confirmed: ${tierLabel} package for ${weddingName}`,
+    html: emailLayout({
+      preheader: `Your payment for the ${tierLabel} package has been confirmed.`,
+      heading: "Payment confirmed",
+      bodyHtml: `<p>Thank you — your payment has been received and your package is now active.</p><table role="presentation" width="100%" style="margin-top:16px;border-top:1px solid ${BRAND.border};border-bottom:1px solid ${BRAND.border};">${tableRows}</table>`,
+      buttonLabel: "View your wedding",
+      buttonUrl: `${process.env.BETTER_AUTH_URL || "https://digital-events.moosehova.workers.dev"}/couple`,
+      footnote: "Keep this email for your records.",
+    }),
+  });
+}
+
 export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }): Promise<{ ok: boolean; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
