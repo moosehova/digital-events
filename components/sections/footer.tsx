@@ -25,6 +25,11 @@ export function Footer() {
         </nav>
         <p className="text-center text-sm text-[#8e7a80] md:text-right">{site.email} · {site.phone}<br />© {new Date().getFullYear()} · A {site.company} product</p>
       </div>
+      <div className={`${container} mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-[#ecd6db] pt-5 text-xs text-[#8e7a80] md:justify-start`}>
+        <a href="/terms" className="hover:text-[#5b2160]">Terms of Service</a>
+        <a href="/privacy" className="hover:text-[#5b2160]">Privacy Policy</a>
+        <a href="/refunds" className="hover:text-[#5b2160]">Cancellation &amp; Refunds</a>
+      </div>
     </footer>
   );
 }

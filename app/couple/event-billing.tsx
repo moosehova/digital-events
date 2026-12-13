@@ -92,6 +92,12 @@ export function EventBilling({ invitationId, packageTier }: { invitationId: stri
                 <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="260971234567" className="h-11 w-full max-w-xs rounded-xl border border-[#e8dfe7] px-4 text-sm outline-none focus:border-[#86578a] focus:ring-4 focus:ring-[#86578a]/10" />
               )}
               <button disabled={submitting} className="h-11 rounded-xl bg-[#512653] px-5 text-sm font-semibold text-white hover:bg-[#67376a] disabled:opacity-60">{submitting ? "Starting…" : "Pay now"}</button>
+              <p className="text-xs text-[#a08fa1]">
+                This is a one-time, non-recurring payment. By continuing you agree to our{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#765179]">Terms</a>{" "}
+                and{" "}
+                <a href="/refunds" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#765179]">Refund Policy</a>.
+              </p>
             </div>
           )}
         </form>
