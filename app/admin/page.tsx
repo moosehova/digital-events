@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 const items = [
   { label: "Wedding events", detail: "Create and manage celebrations", icon: "✦", href: "/admin/events", active: true },
+  { label: "Billing", detail: "Subscription invoices and payments", icon: "⟐", href: "/admin/billing", active: true },
   { label: "Couples", detail: "Manage couple profiles and details", icon: "♡", active: false },
   { label: "Invitations", detail: "Designs, links and guest access", icon: "▧", active: false },
   { label: "Guest responses", detail: "Track RSVPs and attendance", icon: "✓", active: false },

@@ -33,6 +33,14 @@ export const plans = [
   ]},
 ];
 
+// Authoritative, numeric prices for billing — never trust a client-supplied amount.
+// Keep these in sync with the `price` display strings in `plans` above.
+export const packagePrices: Record<"basic" | "standard" | "premium", number> = {
+  basic: 400,
+  standard: 600,
+  premium: 950,
+};
+
 export const faqs = [
   { q: "Do my guests need to download an app?", a: "No. Your card is a link. Guests tap it on WhatsApp, SMS or email and it opens on any phone, no app or sign-up needed." },
   { q: "How do guests RSVP?", a: "Right on the card. They tap Attending, Maybe or Can't, add their name and how many people are coming, and it reaches you straight away." },

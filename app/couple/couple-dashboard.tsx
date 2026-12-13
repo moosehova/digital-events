@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { EventBilling } from "./event-billing";
 
 type EventRow = {
   id: string;
@@ -11,6 +12,7 @@ type EventRow = {
   partnerTwo: string;
   eventDate: string;
   status: string;
+  packageTier: string;
 };
 
 const links = [
@@ -72,6 +74,9 @@ export function CoupleDashboard() {
             {links.map((link) => (
               <Link key={link.label} href={`/admin/events/${event.id}${link.suffix}`} className="rounded-xl border border-[#eadfea] px-4 py-2 text-sm font-semibold text-[#765179] hover:bg-[#faf6fa]">{link.label}</Link>
             ))}
+          </div>
+          <div className="mt-5">
+            <EventBilling invitationId={event.id} packageTier={event.packageTier} />
           </div>
         </div>
       ))}
